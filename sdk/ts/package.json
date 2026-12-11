@@ -1,0 +1,90 @@
+{
+  "name": "@sphyr/sdk",
+  "version": "2.0.0-beta.3",
+  "description": "TypeScript SDK for Sphyr Agent Guard",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "sphyr-mcp": "dist/guard.cjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json",
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "import": "./dist/errors.js",
+      "require": "./dist/errors.cjs"
+    },
+    "./guard-config": {
+      "types": "./dist/guard-config.d.ts",
+      "import": "./dist/guard-config.js",
+      "require": "./dist/guard-config.cjs"
+    },
+    "./guard-crypto": {
+      "types": "./dist/guard-crypto.d.ts",
+      "import": "./dist/guard-crypto.js",
+      "require": "./dist/guard-crypto.cjs"
+    },
+    "./guard-audit-log": {
+      "types": "./dist/guard-audit-log.d.ts",
+      "import": "./dist/guard-audit-log.js",
+      "require": "./dist/guard-audit-log.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/guard.cjs"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "prebuild": "rm -rf dist",
+    "build": "tsup --config tsup.config.errors.ts && tsup --config tsup.config.ts && cp index.d.ts dist/index.d.ts",
+    "check": "tsc --noEmit",
+    "prepack": "npm run build",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write '*.ts'",
+    "format:check": "prettier --check '*.ts'"
+  },
+  "peerDependencies": {
+    "axios": "^1.0.0",
+    "zod": "^4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "axios": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.10.0",
+    "undici": "^7.30.5"
+  },
+  "browser": {
+    "undici": false
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@vitest/coverage-v8": "^4.1.9",
+    "axios": "^1.18.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sphyr/agent-guard.git",
+    "directory": "sdk/ts"
+  },
+  "homepage": "https://sphyr.io"
+}

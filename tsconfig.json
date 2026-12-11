@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/vitest-pool-workers/types"],
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "tests/**/*.ts", "examples/**/*.ts", "vitest.config.mts", "worker-configuration.d.ts"],
+  "exclude": ["node_modules"]
+}

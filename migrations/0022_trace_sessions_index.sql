@@ -1,0 +1,15 @@
+-- 0022: Add covering index for Trace sessions list GROUP BY
+-- This composite index supports the sessions-list GROUP BY aggregation
+-- (key_id + product + sess_token_hash + created_at DESC) without a full key_id scan.
+-- Relationship to idx_logs_sess_hash: the existing idx_logs_sess_hash index already
+-- covers the session-detail query (key_id, sess_token_hash, created_at); this new
+-- index promotes `product` to the second column so the list aggregation can filter by
+-- product efficiently before grouping by session hash.
+--
+-- IMPORTANT: The same DDL is mirrored inline in schema.sql so that test runs that
+-- bootstrap via applySchema() (which reads schema.sql?raw, NOT the migrations/
+-- directory) see the same index as production D1.
+--
+-- Apply with:
+--   wrangler d1 execute agent_guard_db --file=migrations/0022_trace_sessions_index.sql --remote
+CREATE INDEX IF NOT EXISTS idx_logs_key_trace ON request_logs(key_id, product, sess_token_hash, created_at DESC);

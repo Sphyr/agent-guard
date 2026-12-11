@@ -1,0 +1,13 @@
+# Demo merchant: accepts orders only from agent gateways it trusts.
+# Deploy from this folder with: npx wrangler deploy
+name = "sphyr-demo-merchant"
+main = "src/index.ts"
+compatibility_date = "2026-03-19"
+workers_dev = true
+
+[observability]
+enabled = true
+
+[vars]
+# Comma-separated https origins whose signatures are accepted.
+TRUSTED_SIGNATURE_AGENTS = "https://api.sphyr.io"

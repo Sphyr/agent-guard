@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sphyr.io/schemas/sdk-contract.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "mthd"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "mthd": {
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD"
+          ]
+        },
+        "cat": {
+          "type": "string",
+          "minLength": 1,
+          "default": "api-call"
+        },
+        "body": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "status"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "docs_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "remediation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "description"
+          ],
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "REAUTHENTICATE",
+                "RESIGN",
+                "CLEAN_BODY",
+                "BACKOFF",
+                "TOPUP",
+                "RETRY_WITH_URL",
+                "FIX_URL",
+                "FIX_HEADERS",
+                "ABORT",
+                "ABORT_TASK"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "retry_after_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "redirect_location": {
+                  "type": ["string", "null"]
+                },
+                "degraded_mode": {
+                  "type": "boolean"
+                },
+                "whitelist": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "denial_proof": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["payload", "sig"],
+          "properties": {
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["block_reason", "kid", "request_id", "session_id", "timestamp"],
+              "properties": {
+                "block_reason": { "type": "string" },
+                "kid": { "type": "string" },
+                "request_id": { "type": "string" },
+                "session_id": { "type": "string" },
+                "timestamp": { "type": "integer" }
+              }
+            },
+            "sig": { "type": "string" },
+            "public_key": { "type": "string" },
+            "key_url": { "type": "string", "format": "uri", "pattern": "^https://" }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "request",
+    "response"
+  ]
+}

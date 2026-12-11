@@ -1,0 +1,56 @@
+name: Feature Request
+description: Suggest an improvement or new capability
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing feature requests](https://github.com/Sphyr/agent-guard/issues?q=is%3Aissue+label%3Aenhancement) first — your idea may already be tracked.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Agent Guard would this improve?
+      options:
+        - Security detection (entropy, prompt injection, SSRF)
+        - TypeScript SDK
+        - Python SDK
+        - MCP gateway protocol
+        - Console / observability
+        - CLI / setup experience
+        - Self-hosting / deployment
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the gap or pain point. What are you trying to do that you cannot do today?
+      placeholder: "When I try to..., I can't... because..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like this to work? Describe the behavior you want — implementation details are not required.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What workarounds have you tried? Are there other ways to address this?
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Agent and use case context
+      description: Briefly describe your agent setup. This helps gauge how broadly the scenario applies.
+      placeholder: "e.g. LangGraph agent calling external REST APIs, roughly 50 requests per session"

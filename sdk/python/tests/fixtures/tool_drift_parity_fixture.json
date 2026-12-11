@@ -1,0 +1,48 @@
+{
+  "description": "Shared cross-SDK parity fixture for tool drift hashing. Both Python and TypeScript SDKs must produce the expected_full_hash from the tools array. The inputSchema keys are pre-sorted alphabetically (properties < type) so that Python json.dumps(sort_keys=True) and TypeScript JSON.stringify (insertion order) produce byte-identical canonical JSON.",
+  "tools": [
+    {
+      "name": "create",
+      "description": "Create a new record.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Fetch a record by ID.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search records.",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "expected_normalized_json": "[{\"description\":\"Create a new record.\",\"inputSchema\":{\"properties\":{\"name\":{\"type\":\"string\"}},\"type\":\"object\"},\"name\":\"create\"},{\"description\":\"Fetch a record by ID.\",\"inputSchema\":{\"properties\":{\"id\":{\"type\":\"string\"}},\"type\":\"object\"},\"name\":\"fetch\"},{\"description\":\"Search records.\",\"inputSchema\":{\"properties\":{\"q\":{\"type\":\"string\"}},\"type\":\"object\"},\"name\":\"search\"}]",
+  "expected_full_hash": "2e34d238fd66347c95e8f7a6132479a9d01ab8d24679370135f2bf1fe96f3e45",
+  "expected_per_tool_hashes": {
+    "create": "2efa2ae6aeadbf46251181f8f1bdef31afb2d75e3419dfa4b0e727046383a1de",
+    "fetch": "66891f9ca73965dc19e4e2dd60aac94cb5dbb8d7e0d733acfd686a470ba775d8",
+    "search": "b4f203808ce2daba16c708db3dfbb778e41551fdeb0ea17df8446f15a26d25a4"
+  }
+}

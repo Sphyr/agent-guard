@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "id": "allow-path",
+      "request": {
+        "mthd": "GET",
+        "cat": "status-read",
+        "dry_run": false
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "outcome": "ALLOWED"
+      },
+      "expected": {
+        "classification": "allow",
+        "should_retry": false,
+        "retry_after_ms": null,
+        "dry_run": false,
+        "write_path": false
+      }
+    },
+    {
+      "id": "block-path",
+      "request": {
+        "mthd": "POST",
+        "cat": "external-call",
+        "dry_run": false
+      },
+      "response": {
+        "status": 403,
+        "ok": false,
+        "outcome": "BLOCKED"
+      },
+      "expected": {
+        "classification": "block",
+        "should_retry": false,
+        "retry_after_ms": null,
+        "dry_run": false,
+        "write_path": false
+      }
+    },
+    {
+      "id": "dry-run",
+      "request": {
+        "mthd": "POST",
+        "cat": "admin-key-create",
+        "dry_run": true
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "outcome": "DRY_RUN_BLOCKED"
+      },
+      "expected": {
+        "classification": "dry_run",
+        "should_retry": false,
+        "retry_after_ms": null,
+        "dry_run": true,
+        "write_path": true
+      }
+    },
+    {
+      "id": "retryable-error",
+      "request": {
+        "mthd": "POST",
+        "cat": "admin-credit-grant",
+        "dry_run": false
+      },
+      "response": {
+        "status": 429,
+        "ok": false,
+        "outcome": "RATE_LIMITED",
+        "remediation": {
+          "action": "BACKOFF",
+          "parameters": {
+            "retry_after_ms": 1500
+          }
+        }
+      },
+      "expected": {
+        "classification": "retryable_error",
+        "should_retry": true,
+        "retry_after_ms": 1500,
+        "dry_run": false,
+        "write_path": true
+      }
+    },
+    {
+      "id": "non-retryable-error",
+      "request": {
+        "mthd": "GET",
+        "cat": "status-read",
+        "dry_run": false
+      },
+      "response": {
+        "status": 400,
+        "ok": false,
+        "outcome": "INVALID_REQUEST"
+      },
+      "expected": {
+        "classification": "non_retryable_error",
+        "should_retry": false,
+        "retry_after_ms": null,
+        "dry_run": false,
+        "write_path": false
+      }
+    },
+    {
+      "id": "write-idempotency",
+      "request": {
+        "mthd": "POST",
+        "cat": "admin-key-revoke",
+        "dry_run": false
+      },
+      "response": {
+        "status": 200,
+        "ok": true,
+        "outcome": "ALLOWED"
+      },
+      "expected": {
+        "classification": "allow",
+        "should_retry": false,
+        "retry_after_ms": null,
+        "dry_run": false,
+        "write_path": true
+      }
+    }
+  ]
+}

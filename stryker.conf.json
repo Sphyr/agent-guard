@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.config.node.mts" },
+  "mutate": [
+    "src/lib/crypto.ts",
+    "src/lib/entropy.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "thresholds": { "high": 80, "low": 60, "break": 50 },
+  "reporters": ["progress", "clear-text", "html"],
+  "htmlReporter": { "fileName": "reports/mutation/index.html" }
+}

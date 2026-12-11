@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "lib": ["ES2022"],
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": [
+    "client.ts",
+    "errors.ts",
+    "guard-audit-log.ts",
+    "guard-crypto.ts",
+    "guard-verify.ts",
+    "guard.ts",
+    "idempotency-fingerprint.ts",
+    "idempotency.ts",
+    "index.ts",
+    "instrument.ts",
+    "proxy.ts",
+    "retry-policy.ts",
+    "types.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

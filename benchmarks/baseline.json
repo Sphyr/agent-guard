@@ -1,0 +1,67 @@
+{
+  "caveat": "Miniflare in-process KV/D1 — local numbers are 30-70ms lower than production",
+  "generated_at": "2026-04-20T17:41:44.000Z",
+  "iterations": 50,
+  "phases": {
+    "phaseTimestamp": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0
+    },
+    "phaseHmac": {
+      "p50": 1,
+      "p95": 1,
+      "p99": 2
+    },
+    "phaseSessionChecks": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 1
+    },
+    "phaseRateLimit": {
+      "p50": 1,
+      "p95": 1,
+      "p99": 1
+    },
+    "phasePauseChecks": {
+      "p50": 2,
+      "p95": 4,
+      "p99": 4
+    },
+    "phaseUrlSafety": {
+      "p50": 0,
+      "p95": 1,
+      "p99": 1
+    },
+    "phaseEntropy": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0
+    },
+    "phaseHoneytoken": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0
+    },
+    "phaseDnsPinning": {
+      "p50": 0,
+      "p95": 1,
+      "p99": 1
+    },
+    "phaseCredits": {
+      "p50": 1,
+      "p95": 1,
+      "p99": 1
+    },
+    "phaseProxy": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 1
+    },
+    "phaseResponse": {
+      "p50": 1,
+      "p95": 2,
+      "p99": 6
+    }
+  }
+}

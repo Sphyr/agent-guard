@@ -1,0 +1,88 @@
+-- Migration 0014: GDPR pseudonymization of request_logs — user_id_hash replaces user_id
+-- Apply with: wrangler d1 execute agent_guard_db --file=migrations/0014_request_logs_user_id_hash.sql --remote
+--
+-- This is the EXPAND step of an expand/contract zero-downtime migration pattern
+-- (Sato/Fowler ParallelChange — see Database Reliability Engineering Ch. 8).
+--
+-- BEHAVIOR:
+--   - Adds a new `user_id_hash` column (nullable; pre-cutover rows have NULL).
+--   - Existing `user_id` column is PRESERVED. No data is touched.
+--   - New index on `user_id_hash`. Existing `idx_logs_user_id` is RETAINED to serve
+--     COALESCE-fallback read queries during the dual-write transition.
+--   - This migration has ZERO failure window: the new code dual-writes
+--     to BOTH columns; old code that still wrote only `user_id` would also be valid
+--     against this schema. Operators can deploy code AND apply migration in any order.
+--
+-- NEXT STEP (migration 0015 — CONTRACT):
+--   ALTER TABLE request_logs DROP COLUMN user_id;
+--   DROP INDEX IF EXISTS idx_logs_user_id;
+--   -- Requires ≥24h dual-write confidence first AND completion of historical-data
+--   -- anonymization (see [DEFERRED: historical data anonymization] comment block,
+--   -- appended by plan 106-04 Task 3). Once user_id is dropped, the GDPR Art. 17
+--   -- compliance gap for pre-cutover rows is irreversibly closed (DELETE/UPDATE-to-
+--   -- hash must complete BEFORE migration 0015 ships).
+--
+-- ADD COLUMN support: SQLite ALTER TABLE ADD COLUMN is universally available
+-- (since SQLite 3.2.0, 2005). No NOT NULL constraint applied yet (would require
+-- a default value for existing rows; nullable is correct for the EXPAND step).
+
+ALTER TABLE request_logs ADD COLUMN user_id_hash TEXT;
+CREATE INDEX IF NOT EXISTS idx_logs_user_id_hash ON request_logs(user_id_hash);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- [DEFERRED: historical data anonymization]
+--
+-- Cursor cross-AI review HIGH severity: GDPR Art. 4(5) requires actual
+-- pseudonymization of stored PII. The EXPAND step of this migration adds
+-- `user_id_hash` alongside the existing `user_id` but does NOT pseudonymize
+-- pre-cutover rows — those rows retain raw GitHub numeric user IDs in the
+-- `user_id` column AND have `user_id_hash = NULL`.
+--
+-- During the dual-write transition this is operationally fine
+-- (admin queries use dual-match OR patterns and read raw user_id from
+-- pre-cutover rows). However, migration 0015 (the CONTRACT
+-- step) which DROPs the `user_id` column entirely. Once 0015 runs, raw IDs
+-- become irrecoverable AND the GDPR compliance gap is still open for any
+-- pre-cutover row whose user_id_hash is NULL — so 0015 MUST NOT ship until
+-- the operator follow-up below completes.
+--
+-- DEADLINE: The operator follow-up MUST complete within 30 days of THIS
+-- migration's deployment (GDPR Art. 17 "Right to erasure" retention
+-- schedule). migration 0015 cannot ship before this.
+--
+-- Choose ONE of the following operator actions:
+--
+--   Option A (DELETE — simplest):
+--     DELETE FROM request_logs
+--      WHERE created_at < <migration_timestamp>;
+--     -- Irreversible. Trades audit-history depth for compliance.
+--
+--   Option B (UPDATE to hash — preserves audit trail):
+--     UPDATE request_logs
+--        SET user_id_hash = <current-salt-hash-of-each-row's-user_id>
+--      WHERE user_id_hash IS NULL;
+--     -- Requires a one-off script that reads each pre-cutover row, computes
+--     -- saltedHash with the CURRENT env.LOG_SALT, and writes back. Note that
+--     -- the at-write-time salt may have rotated since these rows were
+--     -- written, so the resulting hash will NOT join cleanly with hashes
+--     -- on post-cutover rows for the same user — but the row is now
+--     -- pseudonymized per GDPR Art. 4(5).
+--
+--   Option C (WAIT for retention rollover — slowest):
+--     -- The existing retention policy (`request_logs.retain_until`) expires
+--     -- rows after 180 days. If the operator is comfortable with a
+--     -- 180-day exposure window for pre-cutover raw user_ids, no manual
+--     -- action is needed; natural retention rollover closes the gap.
+--     -- NOTE: migration 0015 must wait for this rollover.
+--
+-- RECOMMENDATION: Option B for production deployments — it pseudonymizes the
+-- historical rows while preserving audit history, and lets migration 0015
+-- ship within 30 days rather than waiting 180 days. Option A if audit history
+-- pre-cutover is genuinely disposable. Option C only if the operator accepts
+-- a 180-day blocker on migration 0015.
+--
+-- TRACKING: an operator-facing reminder is filed under
+-- To track completion: git grep for "DEFERRED: historical data anonymization"
+-- A git grep for "DEFERRED: historical data anonymization" should always
+-- surface this comment until the chosen operator action is complete.
+-- ─────────────────────────────────────────────────────────────────────────────

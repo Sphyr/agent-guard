@@ -1,0 +1,94 @@
+# Sphyr Agent Guard: API Worker configuration (template).
+#
+# This file is generated for the public repository. It is the local/dev section of
+# the configuration Sphyr deploys, with resource IDs replaced by placeholders.
+# The test suite and `npm run typecheck` read it as-is.
+#
+# To deploy your own gateway: create a D1 database and a KV namespace
+# (`wrangler d1 create`, `wrangler kv namespace create`), put their IDs below, then
+# follow docs/CONFIGURATION.md for the secrets.
+
+name = "agent-guard-api"
+main = "src/api-entry.ts"
+compatibility_date  = "2026-03-19"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[placement]
+mode = "smart"
+
+[[d1_databases]]
+binding       = "DB"
+database_name = "agent_guard_db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "gateway_outcomes"
+
+[[analytics_engine_datasets]]
+binding = "PIPELINE_LATENCY"
+dataset = "pipeline_latency"
+
+[[durable_objects.bindings]]
+name       = "SESSION_GUARD"
+class_name = "SessionGuardDO"
+
+[[durable_objects.bindings]]
+name       = "AUDIT_LOG"
+class_name = "AuditLogDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiterDO", "ReplayCacheDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["SessionGuardDO"]
+deleted_classes    = ["RateLimiterDO", "ReplayCacheDO"]
+
+[[migrations]]
+tag         = "v-audit-log-do"
+new_sqlite_classes = ["AuditLogDO"]
+
+[vars]
+AGENT_GUARD_VERSION = "1.0.0-beta.1"
+SUPPORTED_SDK_VERSIONS = "[\"@sphyr/sdk:^1.0.0-beta.1\",\"@sphyr/sdk:^2.0.0-beta.1\",\"sphyr-sdk:^1.0.0-beta.1\",\"sphyr-sdk:^2.0.0-beta.1\"]"
+NODE_ENV         = "production"
+SIGNUPS_OPEN     = "true"
+SESSION_TTL_SEC  = "1800"
+LOG_RETAIN_DAYS  = "180"
+LOG_RAW_TTL_DAYS = "30"
+APP_NAME         = "Sphyr Agent Guard"
+COMPANY_NAME     = "Sphyr"
+WEBSITE_URL      = "https://sphyr.io"
+SUPPORT_EMAIL    = "support@sphyr.io"
+LEGAL_EMAIL      = "legal@sphyr.io"
+SECURITY_EMAIL   = "security@sphyr.io"
+CONSOLE_URL              = "https://console.sphyr.io"
+DENIAL_PUBLIC_KEY_X = "xtfVKT3YygM27mCBCWJvxgQ81A0DTlCG5rgKBPiTvVs"
+DENIAL_PUBLIC_KEY_SPKI = "MCowBQYDK2VwAyEAxtfVKT3YygM27mCBCWJvxgQ81A0DTlCG5rgKBPiTvVs="
+DENIAL_KEY_URL = "https://local-development.invalid/signing-key-not-archived"
+
+[[queues.producers]]
+binding = "NOTIFICATIONS_QUEUE"
+queue   = "sphyr-notifications"
+
+[[queues.consumers]]
+queue             = "sphyr-notifications"
+max_batch_size    = 10
+max_batch_timeout = 5
+max_retries       = 5
+dead_letter_queue = "sphyr-notifications-dlq"
+max_concurrency   = 10
+
+[[queues.consumers]]
+queue             = "sphyr-notifications-dlq"
+max_batch_size    = 10
+max_batch_timeout = 5

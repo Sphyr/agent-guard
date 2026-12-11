@@ -1,0 +1,7 @@
+{
+  "kid": "k1",
+  "alg": "Ed25519",
+  "kty": "OKP",
+  "crv": "Ed25519",
+  "x": "Yn-WS1zQENFo394ZIshd1MmDNzcw9PMyeuf7TnI6eV4"
+}

@@ -1,0 +1,93 @@
+{
+  "name": "agent-guard",
+  "version": "1.0.0-beta.1",
+  "license": "FSL-1.1-ALv2",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "sdk/ts"
+  ],
+  "scripts": {
+    "dev": "npm run dev:api",
+    "dev:api": "wrangler dev -c wrangler.api.toml",
+    "dev:console": "npm -w sphyr-console run dev",
+    "build:console": "npm -w sphyr-console run build",
+    "test:console": "npm -w sphyr-console run test",
+    "deploy:console": "npm -w sphyr-console exec -- wrangler pages deploy dist --project-name sphyr-console",
+    "deploy": "wrangler deploy -c wrangler.api.toml",
+    "migrate": "tsx scripts/migrate.ts",
+    "db:init": "wrangler d1 execute agent_guard_db --file=schema.sql --remote -c wrangler.api.toml",
+    "db:init:local": "wrangler d1 execute agent_guard_db --file=schema.sql --local -c wrangler.api.toml",
+    "quickstart": "tsx scripts/quickstart-local.ts",
+    "selfhost:deploy": "tsx scripts/selfhost.mts deploy",
+    "selfhost:secrets": "tsx scripts/selfhost.mts secrets",
+    "selfhost:key": "tsx scripts/selfhost.mts key",
+    "demo": "node examples/demo/run-demo.mjs",
+    "secret:list": "wrangler secret list --config wrangler.api.toml",
+    "tail": "wrangler tail --config wrangler.api.toml",
+    "setup": "wrangler types --config wrangler.api.toml && npm --prefix sdk/ts run build",
+    "cf-typegen": "wrangler types --config wrangler.api.toml",
+    "test": "node scripts/vitest-teardown-tolerant.mjs",
+    "test:node": "vitest run --config vitest.config.node.mts --exclude '**/crypto.test.ts'",
+    "test:watch": "vitest",
+    "test:coverage": "node scripts/vitest-teardown-tolerant.mjs --coverage",
+    "lint": "eslint src/ tests/ examples/ apps/console/src",
+    "format": "prettier --write src/ examples/",
+    "format:check": "prettier --check src/ examples/",
+    "typecheck": "wrangler types --config wrangler.api.toml && tsc --noEmit",
+    "scorecard": "vitest run --config vitest.scorecard.config.mts",
+    "bench:sdk": "vitest run tests/sdk/sphyr_latency.bench.test.ts --reporter=verbose --config vitest.sdk.config.mts",
+    "test:regression:sdk": "vitest run tests/sdk/sphyr_latency.regression.test.ts --reporter=verbose --config vitest.sdk.config.mts",
+    "test:mutation": "stryker run",
+    "check:schema": "tsx scripts/check-schema-migrations-consistency.mts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.10.0",
+    "hono": "4.13.24",
+    "zod": "^4.4.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.12.1",
+    "@cloudflare/vitest-pool-workers": "^0.16.10",
+    "@lhci/cli": "0.15.1",
+    "@playwright/test": "1.61.1",
+    "@sphyr/status": "*",
+    "@types/node": "^22.20.0",
+    "@typescript-eslint/eslint-plugin": "^8.62.0",
+    "@typescript-eslint/parser": "^8.62.0",
+    "@vitest/coverage-istanbul": "^4.1.12",
+    "concurrently": "^9.2.1",
+    "eslint": "^10.5.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jest-dom": "^5.5.0",
+    "eslint-plugin-testing-library": "^7.16.2",
+    "fast-check": "^4.8.0",
+    "prettier": "^3.8.4",
+    "serve": "14.2.6",
+    "tsx": "^4.22.4",
+    "typescript": "~5.9.3",
+    "undici": "^7.30.5",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.9",
+    "wait-on": "^9.0.10",
+    "wrangler": "^4.83.0"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1",
+    "path-to-regexp": "^8.4.1",
+    "picomatch": "^4.0.4",
+    "yaml": "^2.8.3",
+    "yaml-language-server": {
+      "yaml": "^2.8.3"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sphyr/agent-guard.git"
+  },
+  "homepage": "https://sphyr.io"
+}

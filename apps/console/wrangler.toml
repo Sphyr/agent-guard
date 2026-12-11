@@ -1,0 +1,17 @@
+name = "sphyr-console"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-03-19"
+
+# ─── Cloudflare Pages Deployment ─────────────────────────────────────────────
+# Deploy with:
+#   npm run build:console
+#   npm run deploy:console
+#   OR: wrangler pages deploy apps/console/dist --project-name sphyr-console
+#
+# Custom domain: console.sphyr.io
+#   Cloudflare Dashboard → Pages → sphyr-console → Custom Domains → Add
+#   NOTE: console.sphyr.io is routed via the Worker (wrangler.toml route) for
+#   same-origin API+SPA architecture (D-07). The Pages project serves as the
+#   static asset backend that the Worker proxies to for non-API paths.
+#   After deploying, set: wrangler secret put CONSOLE_PAGES_URL
+#   Value: https://sphyr-console.pages.dev (or the preview deployment URL)

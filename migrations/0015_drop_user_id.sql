@@ -1,0 +1,39 @@
+-- Migration 0015: drop user_id column (CONTRACT step of expand/contract migration).
+-- Apply with: wrangler d1 execute agent_guard_db --file=migrations/0015_drop_user_id.sql --remote
+--
+-- Expand/contract pattern (Sato/Fowler ParallelChange — Database Reliability
+-- Engineering, Ch. 8). Migration 0014 added user_id_hash (expand step); this
+-- migration drops the raw user_id column (contract step). Pseudonymization is
+-- now exclusive: raw user identifiers are never stored. GDPR Article 17 (right
+-- to erasure) compliant.
+--
+-- PRE-FLIGHT REQUIRED — operator confirmation BEFORE running this file:
+--
+--   1. Verify pre-cutover row count (read-only, safe to re-run):
+--      wrangler d1 execute agent_guard_db --command "SELECT COUNT(*) FROM request_logs WHERE user_id_hash IS NULL;" --remote
+--
+--   2. Confirm the count is acceptable to delete (pre-launch system — these are
+--      test/dev rows that pre-date the expand step's dual-write).
+--
+--   3. Delete pre-cutover rows (DESTRUCTIVE, IRREVERSIBLE — operator confirmation required):
+--      wrangler d1 execute agent_guard_db --command "DELETE FROM request_logs WHERE user_id_hash IS NULL;" --remote
+--
+--   4. Re-verify count is 0:
+--      wrangler d1 execute agent_guard_db --command "SELECT COUNT(*) FROM request_logs WHERE user_id_hash IS NULL;" --remote
+--
+-- The DELETE is intentionally NOT included in this .sql file — operator
+-- confirmation is required before any irreversible destructive delete
+-- (GDPR Art. 17 due-care: the operator confirms the rows have no preserved-data
+-- requirement).
+--
+-- ORDERING (ParallelChange contract step):
+--   1. Application source has been updated to stop WRITING user_id.
+--   2. Application source has been updated to stop READING user_id as a fallback.
+--   3. The updated source has been DEPLOYED to production.
+--   4. ONLY THEN apply this migration.
+--
+-- Applying out of order will break production writes: the deployed code would
+-- attempt to write to a column that no longer exists in D1.
+
+DROP INDEX IF EXISTS idx_logs_user_id;
+ALTER TABLE request_logs DROP COLUMN user_id;

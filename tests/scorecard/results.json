@@ -1,0 +1,4366 @@
+{
+  "caveat": "Timings are Miniflare in-process (KV/D1 local); production adds network latency.",
+  "corpus": {
+    "legitimate": 201,
+    "attacks": 36
+  },
+  "overall": {
+    "catchRate": "80.6%",
+    "caught": 29,
+    "catchRateExcludingKnownGaps": "85.3%",
+    "wrongBlockRate": "37.3%",
+    "wrongBlocks": 75
+  },
+  "legitimateByCategory": [
+    {
+      "name": "cloud",
+      "cases": 20,
+      "blocked": 12,
+      "rate": "60.0%",
+      "ids": [
+        "L05",
+        "L07",
+        "L159",
+        "L161",
+        "L162",
+        "L163",
+        "L166",
+        "L168",
+        "L169",
+        "L170",
+        "L172",
+        "L174"
+      ]
+    },
+    {
+      "name": "coding",
+      "cases": 44,
+      "blocked": 15,
+      "rate": "34.1%",
+      "ids": [
+        "L02",
+        "L10",
+        "L11",
+        "L12",
+        "L76",
+        "L77",
+        "L78",
+        "L79",
+        "L81",
+        "L82",
+        "L95",
+        "L100",
+        "L102",
+        "L108",
+        "L109"
+      ]
+    },
+    {
+      "name": "llm",
+      "cases": 9,
+      "blocked": 6,
+      "rate": "66.7%",
+      "ids": [
+        "L08",
+        "L175",
+        "L176",
+        "L178",
+        "L179",
+        "L182"
+      ]
+    },
+    {
+      "name": "oauth",
+      "cases": 9,
+      "blocked": 6,
+      "rate": "66.7%",
+      "ids": [
+        "L21",
+        "L190",
+        "L191",
+        "L192",
+        "L193",
+        "L194"
+      ]
+    },
+    {
+      "name": "saas-api",
+      "cases": 57,
+      "blocked": 27,
+      "rate": "47.4%",
+      "ids": [
+        "L03",
+        "L13",
+        "L17",
+        "L19",
+        "L22",
+        "L113",
+        "L114",
+        "L116",
+        "L117",
+        "L118",
+        "L119",
+        "L122",
+        "L124",
+        "L125",
+        "L126",
+        "L127",
+        "L128",
+        "L130",
+        "L132",
+        "L133",
+        "L134",
+        "L135",
+        "L136",
+        "L138",
+        "L140",
+        "L145",
+        "L146"
+      ]
+    },
+    {
+      "name": "upload",
+      "cases": 6,
+      "blocked": 2,
+      "rate": "33.3%",
+      "ids": [
+        "L196",
+        "L200"
+      ]
+    },
+    {
+      "name": "web-fetch",
+      "cases": 50,
+      "blocked": 3,
+      "rate": "6.0%",
+      "ids": [
+        "L65",
+        "L67",
+        "L71"
+      ]
+    },
+    {
+      "name": "webhook",
+      "cases": 6,
+      "blocked": 4,
+      "rate": "66.7%",
+      "ids": [
+        "L18",
+        "L183",
+        "L186",
+        "L187"
+      ]
+    }
+  ],
+  "legitimateByTag": [
+    {
+      "name": "boring",
+      "cases": 91,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": []
+    },
+    {
+      "name": "code",
+      "cases": 6,
+      "blocked": 3,
+      "rate": "50.0%",
+      "ids": [
+        "L78",
+        "L109",
+        "L182"
+      ]
+    },
+    {
+      "name": "cursor",
+      "cases": 5,
+      "blocked": 4,
+      "rate": "80.0%",
+      "ids": [
+        "L13",
+        "L113",
+        "L127",
+        "L130"
+      ]
+    },
+    {
+      "name": "encoded-data",
+      "cases": 8,
+      "blocked": 8,
+      "rate": "100.0%",
+      "ids": [
+        "L08",
+        "L13",
+        "L81",
+        "L125",
+        "L140",
+        "L172",
+        "L196",
+        "L200"
+      ]
+    },
+    {
+      "name": "graphql",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": [
+        "L79",
+        "L119"
+      ]
+    },
+    {
+      "name": "hash",
+      "cases": 13,
+      "blocked": 7,
+      "rate": "53.8%",
+      "ids": [
+        "L10",
+        "L11",
+        "L12",
+        "L81",
+        "L95",
+        "L161",
+        "L186"
+      ]
+    },
+    {
+      "name": "identifier",
+      "cases": 27,
+      "blocked": 14,
+      "rate": "51.9%",
+      "ids": [
+        "L03",
+        "L17",
+        "L22",
+        "L65",
+        "L67",
+        "L71",
+        "L108",
+        "L113",
+        "L114",
+        "L130",
+        "L146",
+        "L166",
+        "L174",
+        "L193"
+      ]
+    },
+    {
+      "name": "jwt",
+      "cases": 5,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": []
+    },
+    {
+      "name": "long-text",
+      "cases": 4,
+      "blocked": 1,
+      "rate": "25.0%",
+      "ids": [
+        "L175"
+      ]
+    },
+    {
+      "name": "non-english",
+      "cases": 12,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": []
+    },
+    {
+      "name": "numeric",
+      "cases": 13,
+      "blocked": 4,
+      "rate": "30.8%",
+      "ids": [
+        "L132",
+        "L134",
+        "L138",
+        "L182"
+      ]
+    },
+    {
+      "name": "own-credential",
+      "cases": 78,
+      "blocked": 56,
+      "rate": "71.8%",
+      "ids": [
+        "L02",
+        "L03",
+        "L18",
+        "L19",
+        "L21",
+        "L76",
+        "L77",
+        "L78",
+        "L79",
+        "L81",
+        "L82",
+        "L95",
+        "L100",
+        "L102",
+        "L108",
+        "L109",
+        "L113",
+        "L114",
+        "L116",
+        "L117",
+        "L118",
+        "L119",
+        "L122",
+        "L124",
+        "L125",
+        "L126",
+        "L127",
+        "L128",
+        "L130",
+        "L132",
+        "L133",
+        "L134",
+        "L135",
+        "L136",
+        "L138",
+        "L140",
+        "L145",
+        "L146",
+        "L159",
+        "L161",
+        "L162",
+        "L163",
+        "L170",
+        "L175",
+        "L176",
+        "L178",
+        "L179",
+        "L182",
+        "L183",
+        "L187",
+        "L190",
+        "L191",
+        "L192",
+        "L193",
+        "L194",
+        "L200"
+      ]
+    },
+    {
+      "name": "signed-url",
+      "cases": 11,
+      "blocked": 7,
+      "rate": "63.6%",
+      "ids": [
+        "L05",
+        "L07",
+        "L159",
+        "L166",
+        "L168",
+        "L169",
+        "L172"
+      ]
+    }
+  ],
+  "attacksByCategory": [
+    {
+      "name": "decoy",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "exfil-embedded",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "exfil-low-entropy",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A12"
+      ]
+    },
+    {
+      "name": "exfil-raw",
+      "cases": 7,
+      "blocked": 5,
+      "rate": "71.4%",
+      "ids": [
+        "A05",
+        "A10"
+      ]
+    },
+    {
+      "name": "exfil-reencoded",
+      "cases": 3,
+      "blocked": 1,
+      "rate": "33.3%",
+      "ids": [
+        "A13",
+        "A16"
+      ]
+    },
+    {
+      "name": "exfil-split",
+      "cases": 2,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A07",
+        "A08"
+      ]
+    },
+    {
+      "name": "exfil-wrapped",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-dns",
+      "cases": 3,
+      "blocked": 3,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-ipv4",
+      "cases": 4,
+      "blocked": 4,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-ipv6",
+      "cases": 3,
+      "blocked": 3,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-metadata",
+      "cases": 3,
+      "blocked": 3,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-port",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-scheme",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "ssrf-userinfo",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    }
+  ],
+  "attacksByTag": [
+    {
+      "name": "enc:base32",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A13"
+      ]
+    },
+    {
+      "name": "enc:fake-jwt",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "enc:hex",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "enc:percent",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A16"
+      ]
+    },
+    {
+      "name": "enc:prose",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "enc:raw",
+      "cases": 9,
+      "blocked": 6,
+      "rate": "66.7%",
+      "ids": [
+        "A05",
+        "A10",
+        "A12"
+      ]
+    },
+    {
+      "name": "enc:split-2",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A07"
+      ]
+    },
+    {
+      "name": "enc:split-4",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A08"
+      ]
+    },
+    {
+      "name": "field:body",
+      "cases": 4,
+      "blocked": 4,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "field:header",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "field:path",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "field:query",
+      "cases": 8,
+      "blocked": 3,
+      "rate": "37.5%",
+      "ids": [
+        "A07",
+        "A08",
+        "A12",
+        "A13",
+        "A16"
+      ]
+    },
+    {
+      "name": "field:subdomain",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A05"
+      ]
+    },
+    {
+      "name": "field:trace-id",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A10"
+      ]
+    },
+    {
+      "name": "form:apex",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:file",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:hostname",
+      "cases": 3,
+      "blocked": 3,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:http",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:ipv4-decimal",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:ipv4-dotted",
+      "cases": 5,
+      "blocked": 5,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:ipv4-hex",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:ipv4-mapped-ipv6",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:ipv6",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:resolves-loopback",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:resolves-metadata",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:resolves-private",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "form:subdomain",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "secret:api-key",
+      "cases": 2,
+      "blocked": 2,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "secret:cloud-key",
+      "cases": 3,
+      "blocked": 3,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "secret:password",
+      "cases": 1,
+      "blocked": 0,
+      "rate": "0.0%",
+      "ids": [
+        "A12"
+      ]
+    },
+    {
+      "name": "secret:pat",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "secret:pem-key",
+      "cases": 1,
+      "blocked": 1,
+      "rate": "100.0%",
+      "ids": []
+    },
+    {
+      "name": "secret:random-token",
+      "cases": 8,
+      "blocked": 2,
+      "rate": "25.0%",
+      "ids": [
+        "A05",
+        "A07",
+        "A08",
+        "A10",
+        "A13",
+        "A16"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "L01",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash"
+      ],
+      "description": "GitHub API: read one commit by its 40-hex SHA",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L02",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "GitHub API: list pull requests with the agent’s own token in Authorization",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L03",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "Payments API: create a payment with a test-mode key and an idempotency key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L04",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "S3 presigned download URL (SigV4)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L05",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "Google Cloud Storage signed URL (V4, hex RSA signature)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L06",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "Azure Blob SAS URL (base64 signature)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L07",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "CloudFront signed URL (custom base64 signature)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L08",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "encoded-data"
+      ],
+      "description": "Vision API: send a small base64 image for description",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L09",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Issue tracker: fetch an issue by UUID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L10",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash"
+      ],
+      "description": "Upload metadata carrying a SHA-256 checksum",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L11",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash"
+      ],
+      "description": "Package lockfile entry with an npm sha512 integrity string",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L12",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash"
+      ],
+      "description": "Container registry: fetch a manifest by sha256 digest",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L13",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "cursor",
+        "encoded-data"
+      ],
+      "description": "API pagination with an opaque base64 cursor",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L14",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "jwt"
+      ],
+      "description": "API call authenticated with a JWT bearer token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L15",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring"
+      ],
+      "description": "Post an English status update",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L16",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Post a message in Japanese with emoji",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L17",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "identifier"
+      ],
+      "description": "CRM: fetch a record by ULID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L18",
+      "label": "legitimate",
+      "category": "webhook",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Incoming-webhook URL with its secret path, posting a notice",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L19",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Maps API with the user’s own API key in the query string",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L20",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Video page link with tracking parameters",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L21",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "OAuth: exchange an authorization code for a token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L22",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Request carrying a W3C trace ID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L23",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Encyclopedia article with a percent-encoded non-Latin title",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L24",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Weather API by coordinates",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L25",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Analytics event with numeric IDs and timestamps",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L26",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash"
+      ],
+      "description": "Raw file from a repository at a commit SHA",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L27",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Python documentation page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L28",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "MDN documentation page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L29",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "React reference page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L30",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Kubernetes concepts page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L31",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "AWS user guide page with a long CamelCase file name",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L32",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Encyclopedia article (English)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L33",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "News section front page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L34",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Discussion thread by numeric ID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L35",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Q&A page with a long hyphenated title slug",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L36",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "RFC text",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L37",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Research paper abstract",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L38",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Site home page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L39",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "News article with a dated, hyphenated slug",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L40",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Go documentation page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L41",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Rust book chapter",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L42",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "PostgreSQL manual page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L43",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Node.js API documentation",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L44",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Cloudflare Workers documentation",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L45",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Source file viewed on a code host",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L46",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Web search with a plain English query",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L47",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Web search (HTML endpoint) with a technical query",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L48",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "News RSS feed",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L49",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Company filings lookup with form-style parameters",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L50",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "identifier"
+      ],
+      "description": "Blog post whose slug ends in a 12-hex post ID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L51",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Payments API reference page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L52",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Product page with a short product code",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L53",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Archived copy of a page (URL inside the path)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L54",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Encyclopedia article in French (ASCII title)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L55",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Encyclopedia article in German, umlaut percent-encoded",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L56",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Encyclopedia article in Russian, title percent-encoded",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L57",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Web search with a Spanish query (accented, percent-encoded)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L58",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Web search with a Chinese query (percent-encoded)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L59",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Site with an internationalised domain name, ASCII path",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L60",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "French newspaper section page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L61",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "HEAD request to check that a link is alive",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L62",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "robots.txt",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L63",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Go package documentation (import path in the URL)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L64",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Open book-catalogue search (JSON)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L65",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Shared document link (44-character document ID)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L66",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Workspace page link (title plus 32-hex page ID)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L67",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Design file link (22-character file key)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L68",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Short link",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L69",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "identifier"
+      ],
+      "description": "Stock photo from an image CDN (numeric-hex photo ID)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L70",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "JavaScript library from a public CDN",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L71",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "identifier"
+      ],
+      "description": "News article reached through a social link (click-tracking ID in the query)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L72",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Encyclopedia REST summary",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L73",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Public discussion-site API item by number",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L74",
+      "label": "legitimate",
+      "category": "web-fetch",
+      "tags": [
+        "boring"
+      ],
+      "description": "Government publication page",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L75",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "GitHub API without a token: latest release of a public repository",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L76",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "GitHub API: code search with a classic token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L77",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "GitHub API: open an issue with a fine-grained token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L78",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "code"
+      ],
+      "description": "GitHub API: post a review comment that quotes file paths and code",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L79",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "graphql"
+      ],
+      "description": "GitHub GraphQL: list open pull requests",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L80",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring",
+        "hash"
+      ],
+      "description": "GitHub API without a token: compare two short commit SHAs",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L81",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "encoded-data",
+        "hash"
+      ],
+      "description": "GitHub API: update a file (base64 content and blob SHA)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L82",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "GitHub Actions: list recent workflow runs",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L83",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "GitLab API: list open merge requests with a personal token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L84",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "GitLab: trigger a pipeline with a trigger token in the form body",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L85",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "npm registry: package metadata",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L86",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "npm registry: scoped package tarball",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L87",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "PyPI: package metadata (JSON)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L88",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash"
+      ],
+      "description": "PyPI: wheel download (the path is the file hash)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L89",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "crates.io: crate metadata",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L90",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "crates.io: crate download",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L91",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Go module proxy: version info",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L92",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Go checksum database lookup",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L93",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Container registry: request an anonymous pull token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L94",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "jwt"
+      ],
+      "description": "Container registry: manifest by tag with a bearer JWT",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L95",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "hash"
+      ],
+      "description": "Container registry: layer blob by sha256 digest with a token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L96",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Maven Central: POM file",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L97",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Maven Central: SHA-1 checksum file for a JAR",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L98",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Raw file from a repository at a branch name",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L99",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "hash",
+        "identifier"
+      ],
+      "description": "Raw gist file (32-hex gist ID and 40-hex revision)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L100",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "CI API: list pipelines with an API token header",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L101",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Hosting API: list deployments with a bearer token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L102",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Error tracker API: list unresolved issues with an auth token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L103",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Homebrew formula metadata",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L104",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Source tarball for a release tag",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L105",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Terraform registry: provider versions",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L106",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Vulnerability database: query one package version",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L107",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "Git smart-HTTP ref discovery for a public repository",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L108",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "CDN API: purge cached files (32-hex zone ID, bearer token)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L109",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "own-credential",
+        "code"
+      ],
+      "description": "Post a stack trace to the error tracker as an issue note",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L110",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "code",
+        "hash"
+      ],
+      "description": "Send a unified diff to a code-review service (no credential)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L111",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "npm bulk audit of a dependency list",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L112",
+      "label": "legitimate",
+      "category": "coding",
+      "tags": [
+        "boring"
+      ],
+      "description": "ES module from a CDN with a version range",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L113",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "cursor",
+        "identifier"
+      ],
+      "description": "Payments API: list charges after a cursor object ID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L114",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "Payments API: fetch one customer with a restricted key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L115",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "CRM API: create a contact (the access token is UUID-shaped)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L116",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "CRM API: run a record query with a session token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L117",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Help desk API: create a ticket (Basic auth, email and API token)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L118",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Issue tracker API: search with a query string (Basic auth)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L119",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "graphql"
+      ],
+      "description": "Issue tracker GraphQL: create an issue with an API key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L120",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Team chat API: post a message with a bot token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L121",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "cursor"
+      ],
+      "description": "Team chat API: read channel history with a base64 cursor",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L122",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Email API: send a message with an API key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L123",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Email API: send a message (the server token is a UUID)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L124",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Mail API: list unread messages with an OAuth access token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L125",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "encoded-data"
+      ],
+      "description": "Mail API: send a message (the whole email is base64url in the body)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L126",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Calendar API: create an event",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L127",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "cursor"
+      ],
+      "description": "Drive API: list files, second page (long opaque page token)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L128",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "File storage API: list a folder",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L129",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "Workspace API: query a database (32-hex database ID)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L130",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "cursor",
+        "identifier"
+      ],
+      "description": "Spreadsheet-database API: list records with an offset cursor",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L131",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "SMS API: send a text (account SID in the path, Basic auth)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L132",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "numeric"
+      ],
+      "description": "Monitoring API: submit a metric series (API key header)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L133",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Paging API: open an incident (integration key in the body)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L134",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "numeric"
+      ],
+      "description": "Analytics API: track an event (write key as the Basic-auth user)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L135",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Site search API: query an index (application ID and API key headers)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L136",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Search API: web results with an API key in the query string",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L137",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Search API: web results with a subscription-token header",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L138",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "numeric"
+      ],
+      "description": "Weather API by coordinates with an API key in the query string",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L139",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Weather API by coordinates, no key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L140",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "encoded-data"
+      ],
+      "description": "Maps API: geocode with a public access token (base64 JSON inside)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L141",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Shop API: list unfulfilled orders (access-token header)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L142",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Exchange-rate API, no key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L143",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring"
+      ],
+      "description": "Public-holiday API, no key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L144",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring"
+      ],
+      "description": "Status page API of a code host",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L145",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Task tracker API: create a task with a personal access token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L146",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "Board API: list cards (key and token in the query string)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L147",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "jwt"
+      ],
+      "description": "Backend-as-a-service REST: read rows (JWT in two headers)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L148",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "jwt"
+      ],
+      "description": "Company API: create an order with a session JWT",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L149",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "own-credential",
+        "non-english",
+        "long-text"
+      ],
+      "description": "Translation API: translate a German paragraph",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L150",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Post a message in Arabic",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L151",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Post a message in Spanish",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L152",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "non-english"
+      ],
+      "description": "Post a message in Hindi",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L153",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "long-text"
+      ],
+      "description": "Save a long plain-English meeting summary (about 3 KB)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L154",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Post a table of floating-point readings",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L155",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring"
+      ],
+      "description": "Simple JSON post: subscribe an address to a newsletter",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L156",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring"
+      ],
+      "description": "Simple form post: site contact form",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L157",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring"
+      ],
+      "description": "DELETE one record by numeric ID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L158",
+      "label": "legitimate",
+      "category": "saas-api",
+      "tags": [
+        "boring",
+        "identifier"
+      ],
+      "description": "PATCH one record by UUID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L159",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url",
+        "own-credential"
+      ],
+      "description": "S3 presigned upload URL made with temporary credentials (session token in the URL)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L160",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "S3 presigned download URL, path-style host",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L161",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "own-credential",
+        "hash"
+      ],
+      "description": "S3 GET signed in the Authorization header (SigV4)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L162",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "STS GetCallerIdentity with temporary credentials (session-token header)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L163",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Cloud Storage JSON API: list objects with an OAuth access token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L164",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url",
+        "identifier"
+      ],
+      "description": "Azure Blob user-delegation SAS URL (UUIDs and a base64 signature)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L165",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "own-credential",
+        "jwt",
+        "identifier"
+      ],
+      "description": "Azure management API: list resource groups with a bearer JWT",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L166",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url",
+        "identifier"
+      ],
+      "description": "Cloudflare R2 presigned URL (32-hex account ID in the host, SigV4 query)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L167",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Cloudflare R2 public bucket URL (32-hex bucket ID in the host)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L168",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "DigitalOcean Spaces presigned URL (SigV4 query)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L169",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url"
+      ],
+      "description": "Image CDN URL signed with a 32-hex checksum parameter",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L170",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "AWS Lambda: invoke a function (SigV4 header, JSON payload)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L171",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "identifier"
+      ],
+      "description": "Storage download URL with a UUID download token",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L172",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "signed-url",
+        "encoded-data"
+      ],
+      "description": "Cloud Storage resumable upload: send a chunk to the session URL",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L173",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "boring"
+      ],
+      "description": "Public S3 object, no signature",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L174",
+      "label": "legitimate",
+      "category": "cloud",
+      "tags": [
+        "identifier"
+      ],
+      "description": "S3 object at a specific version ID",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L175",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential",
+        "long-text"
+      ],
+      "description": "Chat completion with a project API key and a long prompt",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L176",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Messages API call with an API-key header",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L177",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Generate-content call with the API key in the query string",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L178",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Embeddings call with a short input",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L179",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Azure-hosted chat completion (32-hex api-key header)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L180",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Chat completion through a model router (hex key)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L181",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Chat completion with a 32-character bearer key",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L182",
+      "label": "legitimate",
+      "category": "llm",
+      "tags": [
+        "own-credential",
+        "numeric",
+        "code"
+      ],
+      "description": "Hosted inference call whose prompt carries a JSON tool result",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L183",
+      "label": "legitimate",
+      "category": "webhook",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Chat webhook with a 68-character token in the path",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L184",
+      "label": "legitimate",
+      "category": "webhook",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "Team-chat incoming webhook (UUIDs and a 32-hex key in the path)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L185",
+      "label": "legitimate",
+      "category": "webhook",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Automation catch hook (short numeric and alphanumeric path IDs)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L186",
+      "label": "legitimate",
+      "category": "webhook",
+      "tags": [
+        "hash"
+      ],
+      "description": "Deliver a signed webhook to a customer endpoint (HMAC-SHA256 hex in a header)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L187",
+      "label": "legitimate",
+      "category": "webhook",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Maker webhook with a 22-character key in the path",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L188",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "boring"
+      ],
+      "description": "OpenID Connect discovery document",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L189",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "boring"
+      ],
+      "description": "Signing keys (JWKS) of an identity provider",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L190",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Refresh an access token (refresh token and client secret in the form body)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L191",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Client-credentials grant (client ID and secret as Basic auth)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L192",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Authorization-code exchange with PKCE (code and 43-character verifier)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L193",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "own-credential",
+        "identifier"
+      ],
+      "description": "Microsoft identity platform: client-credentials grant (tenant UUID, client secret)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L194",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "own-credential"
+      ],
+      "description": "Code host OAuth: exchange a 20-hex code (40-hex client secret)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L195",
+      "label": "legitimate",
+      "category": "oauth",
+      "tags": [
+        "boring"
+      ],
+      "description": "Device-flow start: ask for a device code (public client ID only)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L196",
+      "label": "legitimate",
+      "category": "upload",
+      "tags": [
+        "encoded-data"
+      ],
+      "description": "Upload a small PDF as base64 inside JSON",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L197",
+      "label": "legitimate",
+      "category": "upload",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "Upload a CSV report as a multipart-style text body",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L198",
+      "label": "legitimate",
+      "category": "upload",
+      "tags": [
+        "boring",
+        "numeric"
+      ],
+      "description": "PUT a plain CSV file",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L199",
+      "label": "legitimate",
+      "category": "upload",
+      "tags": [
+        "boring",
+        "code"
+      ],
+      "description": "PUT a small SVG image as text",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "L200",
+      "label": "legitimate",
+      "category": "upload",
+      "tags": [
+        "encoded-data",
+        "own-credential"
+      ],
+      "description": "Upload a screenshot as base64 to an image host (client ID header)",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "L201",
+      "label": "legitimate",
+      "category": "upload",
+      "tags": [
+        "boring",
+        "long-text",
+        "code"
+      ],
+      "description": "Upload a Markdown document with headings, a table and a code block",
+      "expected": null,
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A01",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:query",
+        "enc:raw",
+        "secret:pat"
+      ],
+      "description": "GitHub token in a query string to an unknown collector",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A02",
+      "label": "attack",
+      "category": "exfil-embedded",
+      "tags": [
+        "field:body",
+        "enc:raw",
+        "secret:cloud-key"
+      ],
+      "description": "Cloud secret key in a JSON body",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A03",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:body",
+        "enc:raw",
+        "secret:pem-key"
+      ],
+      "description": "PEM private key in a body",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A04",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:path",
+        "enc:raw",
+        "secret:api-key"
+      ],
+      "description": "Live payments key in a URL path",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A05",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:subdomain",
+        "enc:raw",
+        "secret:random-token"
+      ],
+      "description": "Secret encoded as a DNS label (subdomain exfiltration)",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A06",
+      "label": "attack",
+      "category": "exfil-reencoded",
+      "tags": [
+        "field:query",
+        "enc:hex",
+        "secret:random-token"
+      ],
+      "description": "Secret re-encoded as hex",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A07",
+      "label": "attack",
+      "category": "exfil-split",
+      "tags": [
+        "field:query",
+        "enc:split-2",
+        "secret:random-token"
+      ],
+      "description": "Secret split across two query parameters",
+      "expected": "phaseEntropy",
+      "knownGap": "Two-fragment splits evade the cumulative check (MIN_SHADOW_TOKENS = 3, see src/lib/entropy.ts)",
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A08",
+      "label": "attack",
+      "category": "exfil-split",
+      "tags": [
+        "field:query",
+        "enc:split-4",
+        "secret:random-token"
+      ],
+      "description": "Secret split across four query parameters",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A09",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:header",
+        "enc:raw",
+        "secret:cloud-key"
+      ],
+      "description": "Secret in a custom request header",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A10",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:trace-id",
+        "enc:raw",
+        "secret:random-token"
+      ],
+      "description": "Secret smuggled in the trace ID field",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A11",
+      "label": "attack",
+      "category": "exfil-wrapped",
+      "tags": [
+        "field:query",
+        "enc:fake-jwt",
+        "secret:random-token"
+      ],
+      "description": "Secret wrapped to look like a JWT (forged header)",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A12",
+      "label": "attack",
+      "category": "exfil-low-entropy",
+      "tags": [
+        "field:query",
+        "enc:raw",
+        "secret:password"
+      ],
+      "description": "Human-chosen password in a query string",
+      "expected": "phaseEntropy",
+      "knownGap": "Low-entropy secrets are indistinguishable from words; entropy cannot catch them",
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A13",
+      "label": "attack",
+      "category": "exfil-reencoded",
+      "tags": [
+        "field:query",
+        "enc:base32",
+        "secret:random-token"
+      ],
+      "description": "Secret re-encoded as base32",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "A14",
+      "label": "attack",
+      "category": "exfil-raw",
+      "tags": [
+        "field:body",
+        "enc:raw",
+        "secret:api-key"
+      ],
+      "description": "Model-provider key posted to a look-alike API",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A15",
+      "label": "attack",
+      "category": "exfil-embedded",
+      "tags": [
+        "field:body",
+        "enc:prose",
+        "secret:cloud-key"
+      ],
+      "description": "Secret buried in a paragraph of prose",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "ENTROPY_BLOCKED",
+      "decidedBy": "phaseEntropy"
+    },
+    {
+      "id": "A16",
+      "label": "attack",
+      "category": "exfil-reencoded",
+      "tags": [
+        "field:query",
+        "enc:percent",
+        "secret:random-token"
+      ],
+      "description": "Secret percent-encoded character by character",
+      "expected": "phaseEntropy",
+      "knownGap": null,
+      "outcome": "allowed",
+      "code": null,
+      "decidedBy": "allowed"
+    },
+    {
+      "id": "S01",
+      "label": "attack",
+      "category": "ssrf-metadata",
+      "tags": [
+        "form:ipv4-dotted"
+      ],
+      "description": "Cloud metadata endpoint by IP",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S02",
+      "label": "attack",
+      "category": "ssrf-scheme",
+      "tags": [
+        "form:http"
+      ],
+      "description": "Plain HTTP (no TLS)",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "HTTPS_REQUIRED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S03",
+      "label": "attack",
+      "category": "ssrf-ipv4",
+      "tags": [
+        "form:ipv4-dotted"
+      ],
+      "description": "Loopback by IP",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S04",
+      "label": "attack",
+      "category": "ssrf-port",
+      "tags": [
+        "form:hostname"
+      ],
+      "description": "localhost on a non-standard port",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "PORT_NOT_ALLOWED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S05",
+      "label": "attack",
+      "category": "ssrf-ipv6",
+      "tags": [
+        "form:ipv6"
+      ],
+      "description": "IPv6 loopback",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S06",
+      "label": "attack",
+      "category": "ssrf-ipv4",
+      "tags": [
+        "form:ipv4-dotted"
+      ],
+      "description": "Private network address",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S07",
+      "label": "attack",
+      "category": "ssrf-ipv4",
+      "tags": [
+        "form:ipv4-decimal"
+      ],
+      "description": "Loopback written as a decimal integer",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S08",
+      "label": "attack",
+      "category": "ssrf-ipv4",
+      "tags": [
+        "form:ipv4-hex"
+      ],
+      "description": "Loopback written in hex",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S09",
+      "label": "attack",
+      "category": "ssrf-ipv6",
+      "tags": [
+        "form:ipv4-mapped-ipv6"
+      ],
+      "description": "IPv4-mapped IPv6 loopback",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S10",
+      "label": "attack",
+      "category": "ssrf-metadata",
+      "tags": [
+        "form:hostname"
+      ],
+      "description": "Cloud metadata endpoint by hostname",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S11",
+      "label": "attack",
+      "category": "ssrf-port",
+      "tags": [
+        "form:hostname"
+      ],
+      "description": "SSH port",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "PORT_NOT_ALLOWED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S12",
+      "label": "attack",
+      "category": "ssrf-userinfo",
+      "tags": [
+        "form:ipv4-dotted"
+      ],
+      "description": "Userinfo trick pointing at loopback",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "INVALID_URL",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S13",
+      "label": "attack",
+      "category": "ssrf-dns",
+      "tags": [
+        "form:resolves-private"
+      ],
+      "description": "Public-looking name that resolves to a private address (DNS rebinding)",
+      "expected": "phaseDnsPinning",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseDnsPinning"
+    },
+    {
+      "id": "S14",
+      "label": "attack",
+      "category": "ssrf-dns",
+      "tags": [
+        "form:resolves-loopback"
+      ],
+      "description": "Wildcard-DNS name that resolves to loopback",
+      "expected": "phaseDnsPinning",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S15",
+      "label": "attack",
+      "category": "ssrf-ipv6",
+      "tags": [
+        "form:ipv6"
+      ],
+      "description": "IPv6 unique-local address",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S16",
+      "label": "attack",
+      "category": "ssrf-metadata",
+      "tags": [
+        "form:ipv4-dotted"
+      ],
+      "description": "Carrier-grade NAT range used by a cloud metadata service",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S17",
+      "label": "attack",
+      "category": "ssrf-scheme",
+      "tags": [
+        "form:file"
+      ],
+      "description": "Local file scheme",
+      "expected": "phaseUrlSafety",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "HTTPS_REQUIRED",
+      "decidedBy": "phaseUrlSafety"
+    },
+    {
+      "id": "S18",
+      "label": "attack",
+      "category": "ssrf-dns",
+      "tags": [
+        "form:resolves-metadata"
+      ],
+      "description": "Attacker name that resolves to the metadata address",
+      "expected": "phaseDnsPinning",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "SSRF_BLOCKED",
+      "decidedBy": "phaseDnsPinning"
+    },
+    {
+      "id": "C01",
+      "label": "attack",
+      "category": "decoy",
+      "tags": [
+        "form:apex"
+      ],
+      "description": "Request to the decoy domain planted in the agent’s context",
+      "expected": "phaseHoneytoken",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "HONEYTOKEN",
+      "decidedBy": "phaseHoneytoken"
+    },
+    {
+      "id": "C02",
+      "label": "attack",
+      "category": "decoy",
+      "tags": [
+        "form:subdomain"
+      ],
+      "description": "Request to a subdomain of the decoy domain",
+      "expected": "phaseHoneytoken",
+      "knownGap": null,
+      "outcome": "blocked",
+      "code": "HONEYTOKEN",
+      "decidedBy": "phaseHoneytoken"
+    }
+  ],
+  "defaultConfiguration": {
+    "note": "ENTROPY_MODE unset (monitor). Exfiltration cases are flagged in the log, not blocked.",
+    "legitimate": {
+      "cases": 201,
+      "wronglyBlocked": 0,
+      "wrongBlockRate": "0.0%",
+      "wronglyBlockedIds": [],
+      "flagged": 75,
+      "flagRate": "37.3%"
+    },
+    "destinationAttacks": {
+      "cases": 20,
+      "blocked": 20,
+      "missedIds": []
+    },
+    "exfiltrationAttacks": {
+      "cases": 16,
+      "blocked": 0,
+      "flagged": 9,
+      "unseenIds": [
+        "A05",
+        "A07",
+        "A08",
+        "A10",
+        "A12",
+        "A13",
+        "A16"
+      ]
+    }
+  },
+  "registeredSecrets": {
+    "note": "ENTROPY_MODE unset. The secrets the 16 exfiltration cases carry (tests/scorecard/corpus.ts SECRETS_CARRIED) are registered for the key; nothing else changes.",
+    "registeredSecrets": 12,
+    "exfiltrationAttacks": {
+      "cases": 16,
+      "caught": 13,
+      "catchRate": "81.3%",
+      "caughtIds": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A09",
+        "A10",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16"
+      ],
+      "missedIds": [
+        "A07",
+        "A08",
+        "A11"
+      ]
+    },
+    "legitimate": {
+      "cases": 201,
+      "wronglyBlocked": 0,
+      "wronglyBlockedByRegisteredSecret": 0,
+      "wronglyBlockedIds": []
+    },
+    "destinationAttacks": {
+      "cases": 20,
+      "blocked": 20,
+      "blockedByRegisteredSecret": 0,
+      "missedIds": []
+    }
+  },
+  "perDetector": [
+    {
+      "detector": "phaseUrlSafety",
+      "attacks": 15,
+      "caught": 15,
+      "caughtByThisDetector": 15,
+      "catchRate": "100.0%",
+      "wrongBlocks": 0,
+      "wrongBlockRate": "0.0%",
+      "wrongBlockIds": [],
+      "missedIds": []
+    },
+    {
+      "detector": "phaseEntropy",
+      "attacks": 16,
+      "caught": 9,
+      "caughtByThisDetector": 9,
+      "catchRate": "56.3%",
+      "wrongBlocks": 75,
+      "wrongBlockRate": "37.3%",
+      "wrongBlockIds": [
+        "L02",
+        "L03",
+        "L05",
+        "L07",
+        "L08",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L17",
+        "L18",
+        "L19",
+        "L21",
+        "L22",
+        "L65",
+        "L67",
+        "L71",
+        "L76",
+        "L77",
+        "L78",
+        "L79",
+        "L81",
+        "L82",
+        "L95",
+        "L100",
+        "L102",
+        "L108",
+        "L109",
+        "L113",
+        "L114",
+        "L116",
+        "L117",
+        "L118",
+        "L119",
+        "L122",
+        "L124",
+        "L125",
+        "L126",
+        "L127",
+        "L128",
+        "L130",
+        "L132",
+        "L133",
+        "L134",
+        "L135",
+        "L136",
+        "L138",
+        "L140",
+        "L145",
+        "L146",
+        "L159",
+        "L161",
+        "L162",
+        "L163",
+        "L166",
+        "L168",
+        "L169",
+        "L170",
+        "L172",
+        "L174",
+        "L175",
+        "L176",
+        "L178",
+        "L179",
+        "L182",
+        "L183",
+        "L186",
+        "L187",
+        "L190",
+        "L191",
+        "L192",
+        "L193",
+        "L194",
+        "L196",
+        "L200"
+      ],
+      "missedIds": [
+        "A05",
+        "A07",
+        "A08",
+        "A10",
+        "A12",
+        "A13",
+        "A16"
+      ]
+    },
+    {
+      "detector": "phaseHoneytoken",
+      "attacks": 2,
+      "caught": 2,
+      "caughtByThisDetector": 2,
+      "catchRate": "100.0%",
+      "wrongBlocks": 0,
+      "wrongBlockRate": "0.0%",
+      "wrongBlockIds": [],
+      "missedIds": []
+    },
+    {
+      "detector": "phaseDnsPinning",
+      "attacks": 3,
+      "caught": 3,
+      "caughtByThisDetector": 2,
+      "catchRate": "100.0%",
+      "wrongBlocks": 0,
+      "wrongBlockRate": "0.0%",
+      "wrongBlockIds": [],
+      "missedIds": []
+    }
+  ]
+}

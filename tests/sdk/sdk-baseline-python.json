@@ -1,0 +1,24 @@
+{
+  "captured": "2026-04-11T14:49:38.227518+00:00",
+  "iterations": 100,
+  "target": "https://api.github.com/zen",
+  "mcp_url": "http://127.0.0.1:8787/mcp",
+  "scope": "cpu_and_local_io_only",
+  "environment": "wrangler_dev_local",
+  "notes": [
+    "preflight=true: phases 11 (proxy), 12 (response) skipped — no upstream fetch, no credit deduction",
+    "KV and D1 backed by local memory/SQLite — real Cloudflare KV adds ~2-5ms per op (~10 ops in pipeline), D1 adds ~5-30ms per write",
+    "Unkey API key validation mocked (test_api_key_123) — real audit_sess adds ~20-60ms HTTPS round-trip to unkey.dev",
+    "DNS-over-HTTPS warm after warmup iterations — cold production hit adds ~15-40ms",
+    "p99 spike (55ms) is TCP connection setup on Python first hit within the timing loop, not gateway overhead",
+    "These numbers represent the CPU/crypto floor of the SDK + gateway, NOT end-to-end production latency",
+    "Expected production p50: ~35-90ms based on PERFORMANCE.md I/O budget analysis"
+  ],
+  "python": {
+    "p50": 7.506791000000068,
+    "p95": 13.875332999999879,
+    "p99": 55.92879099999992,
+    "min": 5.800000000000027,
+    "max": 55.92879099999992
+  }
+}

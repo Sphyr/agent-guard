@@ -1,0 +1,51 @@
+name: Hosted version waitlist
+description: Tell us you would use a hosted Sphyr, so we know whether to build it
+title: 'Hosted interest: '
+labels: ['hosted-interest']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sphyr is self-hosted today. If enough teams want it run for them, a hosted version comes next.
+        This issue is public. Do not include secrets, internal hostnames or anything confidential.
+
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who would use it?
+      options:
+        - Just me
+        - A small team (2-10 people)
+        - A company's platform or security team
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: agents
+    attributes:
+      label: How many agents would go through it?
+      options:
+        - 1-5
+        - 6-50
+        - More than 50
+        - Not sure yet
+    validations:
+      required: true
+
+  - type: dropdown
+    id: pay
+    attributes:
+      label: Would your team pay a monthly fee for a hosted version?
+      options:
+        - Yes
+        - Maybe, depending on price
+        - No, we would self-host
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve for you? (optional)
+      description: One or two sentences is plenty.

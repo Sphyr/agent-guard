@@ -1,0 +1,1685 @@
+openapi: '3.1.0'
+
+info:
+  title: Sphyr Agent Guard API
+  version: '1.0.0'
+  description: |
+    The Sphyr Agent Guard API exposes two surfaces:
+
+    **Console REST endpoints** (`/v1/console/*`) — cookie-authenticated routes for the
+    Sphyr console SPA and programmatic key provisioning. These require a valid
+    `console_session` cookie obtained after completing the GitHub OAuth flow at
+    `GET /v1/console/auth/github`. All session-protected endpoints reject requests
+    without a valid cookie with HTTP 401.
+
+    **Discovery and machine-readable endpoints** — unauthenticated routes that return
+    machine-readable capability documents, pricing, and signing keys. These are
+    suitable for tooling, agents, and automated scripts that need to discover Sphyr
+    capabilities without user credentials.
+
+    **Programmatic key provisioning:** The `POST /v1/console/keys` endpoint supports
+    CI/CD and scripted key provisioning when the caller holds a valid console session
+    cookie. See the `x-sphyr-programmatic-provisioning` extension on that operation.
+    For fully unattended key creation without a browser session, use the device flow
+    (`GET /v1/console/auth/github?from=device`) to obtain a session cookie first.
+  contact:
+    url: 'https://sphyr.io'
+
+servers:
+  - url: 'https://api.sphyr.io'
+    description: Production
+
+tags:
+  - name: discovery
+    description: 'Machine-readable discovery endpoints — no authentication required'
+  - name: console-auth
+    description: 'GitHub OAuth flow and device authorization approval'
+  - name: console-user
+    description: 'Current user profile'
+  - name: console-keys
+    description: 'API key management — create, list, revoke, and configure keys'
+  - name: console-trace
+    description: 'Request trace and session visibility'
+  - name: console-privacy
+    description: 'Account privacy mode — opt out of destination retention'
+  - name: console-billing
+    description: 'Credit balance and Stripe checkout'
+  - name: console-webhooks
+    description: 'Webhook endpoint registration and testing'
+
+components:
+  securitySchemes:
+    consoleCookie:
+      type: apiKey
+      in: cookie
+      name: console_session
+      description: |
+        HttpOnly session cookie issued after GitHub OAuth. 7-day TTL. Obtain via the
+        `GET /v1/console/auth/github` browser flow or `npx @sphyr/cli init`.
+        The cookie is set automatically by `GET /v1/console/auth/callback` on successful
+        OAuth completion.
+
+        **CSRF:** All console mutation endpoints (POST, DELETE, PATCH) require an
+        `Origin: https://console.sphyr.io` header to prevent cross-site request forgery.
+        Include `-H 'Origin: https://console.sphyr.io'` in curl commands.
+
+        **Not suitable for unattended CI runners** that cannot complete browser login.
+        For unattended key provisioning, use the device authorization flow
+        (`GET /v1/console/auth/github?from=device&code=XXXX-XXXX`) to obtain a cookie
+        first, then call `POST /v1/console/keys`.
+
+  schemas:
+    ConsoleUser:
+      type: object
+      required:
+        - user_id
+        - github_id
+        - github_login
+        - avatar_url
+      properties:
+        user_id:
+          type: string
+          description: Sphyr-internal user identifier
+        github_id:
+          type: integer
+          description: GitHub user ID
+        github_login:
+          type: string
+          description: GitHub username
+        avatar_url:
+          type: string
+          description: GitHub avatar URL
+
+    ConsoleKey:
+      type: object
+      required:
+        - key_id
+        - name
+        - created_at
+        - request_count
+      properties:
+        key_id:
+          type: string
+          description: Unique key identifier (the public portion of the credential)
+        name:
+          type: string
+          description: Human-readable label for the key
+        created_at:
+          type: string
+          format: date-time
+          description: ISO 8601 creation timestamp
+        revoked_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: ISO 8601 revocation timestamp, or null if the key is active
+        request_count:
+          type: integer
+          description: Total number of requests processed by this key
+        last_used_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: ISO 8601 timestamp of the most recent request, or null if never used
+
+    CreateKeyResponse:
+      type: object
+      required:
+        - key_id
+        - credential
+        - name
+        - is_first_key
+      properties:
+        key_id:
+          type: string
+          example: 'sphyr_v1_abc123def456'
+          description: The public key identifier
+        credential:
+          type: string
+          example: 'sphyr_v1_abc123def456.deadbeef0123456789abcdef0123456789abcdef0123456789abcdef01234567'
+          description: >-
+            Full credential string in `sphyr_v1_<keyId>.<signingSecret>` format.
+            One-time delivery — store this value immediately in a secrets manager or
+            environment variable. It cannot be retrieved again after this response.
+        name:
+          type: string
+          description: Human-readable label for the key, echoed from the request body
+        is_first_key:
+          type: boolean
+          description: True if this is the user's first key (1,000 free credits have been granted)
+
+    TraceSession:
+      type: object
+      required:
+        - sess_token_hash
+        - request_count
+        - blocked_count
+        - max_risk_score
+        - started_at
+        - last_seen_at
+      properties:
+        sess_token_hash:
+          type: string
+          description: SHA-256 hash of the session token (used as session identifier)
+        request_count:
+          type: integer
+          description: Total requests in this session
+        blocked_count:
+          type: integer
+          description: Number of blocked requests in this session
+        max_risk_score:
+          type: number
+          description: Highest risk score observed across all requests in this session
+        started_at:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of the first request in this session
+        last_seen_at:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of the most recent request in this session
+        dest_hosts:
+          type: array
+          items:
+            type: string
+          description: >-
+            Up to three most-frequent destination hostnames observed in this session,
+            ordered by request count. Empty when destinations are unavailable (pre-feature
+            rows, purged rows, or accounts with privacy mode enabled). Owner-scoped — never
+            returned by admin forensics endpoints.
+
+    TraceRequest:
+      type: object
+      required:
+        - id
+        - method
+        - category
+        - outcome
+        - risk_score
+        - created_at
+      properties:
+        id:
+          type: string
+          description: Unique request identifier
+        method:
+          type: string
+          description: HTTP method of the proxied request
+        category:
+          type: string
+          description: Request category (e.g., api-call, mcp-tool)
+        outcome:
+          type: string
+          description: Pipeline outcome (e.g., ALLOWED, BLOCKED, QUARANTINED)
+        risk_score:
+          type: number
+          description: Risk score from 0.0 (no risk) to 100.0 (maximum risk)
+        rationale:
+          type:
+            - string
+            - 'null'
+          description: Human-readable explanation for block decisions, or null for allowed requests
+        trace_id:
+          type:
+            - string
+            - 'null'
+          description: Distributed trace ID for correlation with downstream systems
+        dest_host:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Destination hostname of the proxied request (query string never stored;
+            high-entropy labels masked at write time). Null for pre-feature rows, rows
+            past the ~30-day plaintext purge window, or requests made while the account
+            had privacy mode enabled. Owner-scoped — never returned by admin forensics.
+        dest_path:
+          type:
+            - string
+            - 'null'
+          description: >-
+            Destination URL path of the proxied request (query string always stripped;
+            high-entropy segments masked at write time). Null under the same conditions
+            as dest_host. Owner-scoped — never returned by admin forensics.
+        created_at:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp of the request
+
+    ConsoleWebhook:
+      type: object
+      required:
+        - id
+        - url
+        - events
+        - created_at
+      properties:
+        id:
+          type: string
+          description: Unique webhook identifier
+        url:
+          type: string
+          description: Destination URL for webhook payloads
+        events:
+          type: array
+          items:
+            type: string
+          description: List of event types this webhook receives
+        created_at:
+          type: string
+          format: date-time
+          description: ISO 8601 creation timestamp
+
+    OkResponse:
+      type: object
+      required:
+        - ok
+      properties:
+        ok:
+          type: boolean
+          enum:
+            - true
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code
+        message:
+          type: string
+          description: Human-readable error description
+
+paths:
+  # ---------------------------------------------------------------------------
+  # Discovery endpoints (no authentication)
+  # ---------------------------------------------------------------------------
+
+  /mcp.json:
+    get:
+      operationId: getMcpSchema
+      summary: MCP tool schema manifest
+      description: >-
+        Returns the full MCP tool schema manifest. Agents fetch this to
+        self-configure without requiring a prior session.
+      tags:
+        - discovery
+      security: []
+      responses:
+        '200':
+          description: Tool schema object containing schema_version, name, version, description, mcp_endpoint, and tools array
+
+  /.well-known/sphyr-config:
+    get:
+      operationId: getSphyrConfig
+      summary: Sphyr capability document
+      description: >-
+        Returns the Sphyr capability document including gateway_version,
+        supported_sdk_versions, rate_limit_defaults, remediation actions, and
+        the status endpoint URL. Cached for 5 minutes. CORS: open (*).
+      tags:
+        - discovery
+      security: []
+      responses:
+        '200':
+          description: Capability document including gateway_version, supported_sdk_versions, rate_limit_defaults (per_key_max_rps, per_agent_max_rps, ip_backstop_rps), remediation actions, and status URL
+
+  /.well-known/sphyr-signing-key.json:
+    get:
+      operationId: getSigningKey
+      summary: Ed25519 public key for denial-proof verification
+      description: >-
+        Returns the Ed25519 public key in JWK-adjacent format. Use this key
+        to verify denial proofs offline without a dependency on Sphyr's
+        infrastructure. Cached for 1 hour. CORS: open (*).
+      tags:
+        - discovery
+      security: []
+      responses:
+        '200':
+          description: Ed25519 public key in JWK-adjacent format
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - kid
+                  - alg
+                  - kty
+                  - crv
+                  - x
+                properties:
+                  kid:
+                    type: string
+                    description: Key ID
+                  alg:
+                    type: string
+                    description: Algorithm (Ed25519)
+                  kty:
+                    type: string
+                    description: Key type (OKP)
+                  crv:
+                    type: string
+                    description: Curve name (Ed25519)
+                  x:
+                    type: string
+                    description: Base64url-encoded public key material
+
+  /v1/pricing.json:
+    get:
+      operationId: getPricing
+      summary: Machine-readable pricing
+      description: >-
+        Returns machine-readable pricing information including the per-request
+        USD rate, free-tier details, and top-up pack prices. All values are
+        sourced from the server-side constants. CORS: open (*).
+      tags:
+        - discovery
+      security: []
+      responses:
+        '200':
+          description: Per-request USD rate, free tier details, and top-up pack pricing
+
+  # ---------------------------------------------------------------------------
+  # Console auth endpoints
+  # ---------------------------------------------------------------------------
+
+  /v1/console/auth/github:
+    get:
+      operationId: initiateGithubOauth
+      summary: Initiate GitHub OAuth flow
+      security: []
+      description: >-
+        Redirects the browser to GitHub to begin the OAuth authorization flow.
+        On success, GitHub redirects back to `/v1/console/auth/callback` which
+        sets the `console_session` cookie. Rate limit: 20 requests/minute per IP.
+
+        The `from` query parameter customizes the flow for CLI and device contexts.
+        For CLI: `?from=cli&port=N` causes the callback to redirect to a local port.
+        For device flow: `?from=device&code=XXXX-XXXX` binds the session to a device
+        grant code after OAuth completes.
+      tags:
+        - console-auth
+      parameters:
+        - name: from
+          in: query
+          required: false
+          description: Flow context — `cli` for CLI login, `device` for device authorization flow
+          schema:
+            type: string
+            enum:
+              - cli
+              - device
+        - name: port
+          in: query
+          required: false
+          description: Local port number for CLI redirect (used with `from=cli`)
+          schema:
+            type: integer
+        - name: code
+          in: query
+          required: false
+          description: Device grant user code in XXXX-XXXX format (used with `from=device`)
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirects to GitHub OAuth authorization page
+
+  /v1/console/auth/callback:
+    get:
+      operationId: githubOauthCallback
+      summary: GitHub OAuth callback — sets console_session cookie
+      security: []
+      description: >-
+        Exchanges the GitHub OAuth code for a session. On success, sets an
+        HttpOnly `console_session` cookie (7-day TTL) and redirects to the
+        console SPA. This endpoint is called automatically by GitHub's OAuth
+        redirect — do not call it directly.
+      tags:
+        - console-auth
+      responses:
+        '302':
+          description: Redirects to console SPA on success, or to an error page on failure
+
+  /v1/console/device/approve:
+    post:
+      operationId: approveDeviceGrant
+      summary: Approve RFC 8628 device authorization
+      description: >-
+        Approves a pending device authorization grant. The user must have a
+        valid console session cookie. Called by the console SPA's device
+        approval page after the user reviews and approves the device request.
+      tags:
+        - console-auth
+      security:
+        - consoleCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user_code
+              properties:
+                user_code:
+                  type: string
+                  description: Device user code in XXXX-XXXX format
+      responses:
+        '200':
+          description: Device grant approved
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                properties:
+                  success:
+                    type: boolean
+                  already_authorized:
+                    type:
+                      - boolean
+                      - 'null'
+                    description: True if the device was already authorized (idempotent)
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console user
+  # ---------------------------------------------------------------------------
+
+  /v1/console/me:
+    get:
+      operationId: getCurrentUser
+      summary: Get current authenticated user
+      description: Returns the GitHub profile information for the authenticated console user.
+      tags:
+        - console-user
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsoleUser'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console billing
+  # ---------------------------------------------------------------------------
+
+  /v1/console/balance:
+    get:
+      operationId: getBalance
+      summary: Get credit balance
+      description: Returns the current credit balance and total credits purchased for the authenticated user.
+      tags:
+        - console-billing
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Credit balance information
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - balance
+                  - total_purchased
+                properties:
+                  balance:
+                    type: number
+                    description: Current available credit balance
+                  total_purchased:
+                    type: number
+                    description: Total credits ever purchased
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/topup:
+    post:
+      operationId: createCheckoutSession
+      summary: Create Stripe Checkout Session for credit top-up
+      description: >-
+        Creates a Stripe Checkout Session and returns the Checkout URL. Redirect
+        the user to this URL to complete payment. Rate limit: 5 requests/hour per user.
+
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-billing
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Stripe Checkout URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - url
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: Stripe Checkout URL — redirect the user's browser to this URL
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (5 requests/hour per user)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/payment-method/setup:
+    post:
+      operationId: createPaymentMethodSetupSession
+      summary: Create Stripe mode=setup Checkout session for card save
+      description: >-
+        Creates a Stripe Checkout Session in `mode=setup` (no credit charged) and returns
+        the hosted Checkout URL. Redirect the user to this URL to save a card for future
+        off-session Auto-Topup charges. The session includes mandate/consent text disclosing
+        that the card will be charged automatically (MIT card-network requirement).
+
+        On completion, the `checkout.session.completed` webhook sets the card as the
+        customer's default payment method. No credit is written. Rate limit: 10 requests/hour
+        per user.
+
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-billing
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Stripe hosted mode=setup Checkout URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - url
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: >-
+                      Stripe Checkout URL for card setup — redirect the user's browser
+                      to this URL. No credit is written; the card is saved for future
+                      off-session Auto-Topup charges.
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (10 requests/hour per user)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: >-
+            Stripe API error (e.g. account TOS URL unconfigured). Retry or contact support.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/auto-topup:
+    get:
+      operationId: getAutoTopupConfig
+      summary: Get Auto-Topup configuration and payment method status
+      description: >-
+        Returns the authenticated owner's Auto-Topup configuration including threshold,
+        recharge amount (in credits), saved payment method brand/last4, and status.
+        All amounts are in credits (not microcents). Rate limit: 60 requests/minute per user.
+
+        Owner-scoped: always returns data for the authenticated session's user only.
+      tags:
+        - console-billing
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Auto-Topup config and payment method status
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - enabled
+                  - thresholdCredits
+                  - amountCredits
+                  - paymentMethod
+                  - lastStatus
+                  - consecutiveFailures
+                properties:
+                  enabled:
+                    type: boolean
+                    description: True when a threshold is configured (Auto-Topup is armed)
+                  thresholdCredits:
+                    type: ['number', 'null']
+                    description: >-
+                      Balance threshold in credits below which Auto-Topup fires. Null when
+                      Auto-Topup is disabled.
+                  amountCredits:
+                    type: ['number', 'null']
+                    description: >-
+                      Recharge amount in credits (minimum 25,000 = $5). Null when
+                      Auto-Topup is disabled.
+                  paymentMethod:
+                    type: ['object', 'null']
+                    description: >-
+                      Saved card details. Null when no default payment method is on file.
+                    properties:
+                      brand:
+                        type: string
+                        description: Card brand (e.g. "visa", "mastercard")
+                      last4:
+                        type: string
+                        description: Last 4 digits of the card number
+                  lastStatus:
+                    type: ['string', 'null']
+                    enum: ['ok', 'failed', null]
+                    description: >-
+                      "failed" when consecutive failures > 0; "ok" when armed and clean;
+                      null when Auto-Topup was never triggered.
+                  consecutiveFailures:
+                    type: integer
+                    description: Number of consecutive Auto-Topup charge failures (reset on success)
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      operationId: updateAutoTopupConfig
+      summary: Arm or update Auto-Topup configuration
+      description: >-
+        Arms or updates the Auto-Topup configuration. Requires a saved payment method —
+        call `POST /v1/console/payment-method/setup` first to save a card. The minimum
+        recharge amount is 25,000 credits ($5). Amounts are in credits (not microcents —
+        server converts via `toMicro()` at the boundary). Rate limit: 10 requests/hour
+        per user.
+
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+
+        On success emits an `auto_topup.enabled` or `auto_topup.updated` audit row.
+      tags:
+        - console-billing
+      security:
+        - consoleCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - thresholdCredits
+                - amountCredits
+              properties:
+                thresholdCredits:
+                  type: integer
+                  minimum: 0
+                  description: Balance threshold in credits below which Auto-Topup fires
+                amountCredits:
+                  type: integer
+                  minimum: 25000
+                  description: Recharge amount in credits (minimum 25,000 = $5)
+      responses:
+        '200':
+          description: Auto-Topup configuration updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+        '400':
+          description: >-
+            Validation error — amountCredits below the $5 / 25,000-credit minimum, or
+            invalid request body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: >-
+            No payment method on file. Call `POST /v1/console/payment-method/setup` to
+            save a card before enabling Auto-Topup.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (10 requests/hour per user)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      operationId: deleteAutoTopupConfig
+      summary: Disable Auto-Topup
+      description: >-
+        Disables Auto-Topup by nulling both the threshold and recharge-amount columns.
+        Emits an `auto_topup.disabled` audit row. Rate limit: 10 requests/hour per user
+        (shared with PUT).
+
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-billing
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Auto-Topup disabled
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console keys
+  # ---------------------------------------------------------------------------
+
+  /v1/console/keys/status:
+    get:
+      operationId: getKeysStatus
+      summary: Check whether user has active keys
+      description: Returns a lightweight status summary without fetching full key details.
+      tags:
+        - console-keys
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Key status summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - has_keys
+                  - active_count
+                properties:
+                  has_keys:
+                    type: boolean
+                    description: True if the user has at least one active (non-revoked) key
+                  active_count:
+                    type: integer
+                    description: Number of active (non-revoked) keys
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/keys:
+    get:
+      operationId: listKeys
+      summary: List all API keys for the current user
+      description: Returns all keys (active and revoked) for the authenticated user.
+      tags:
+        - console-keys
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: List of API keys
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - keys
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ConsoleKey'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      operationId: createKey
+      summary: Create a new API key
+      x-sphyr-programmatic-provisioning: true
+      description: >-
+        Creates a new API key and returns the full credential string for immediate
+        storage. The credential is delivered exactly once in this response and
+        cannot be retrieved again — store it in a secrets manager or environment
+        variable immediately.
+
+        **Rate limit:** 10 operations/hour per user (shared bucket with DELETE
+        `/v1/console/keys/{keyId}`).
+
+        **CSRF:** Include `Origin: https://console.sphyr.io` header. Example:
+        `curl -H 'Origin: https://console.sphyr.io' ...`
+
+        **Programmatic provisioning note:** This endpoint is intended for
+        authenticated scripting by a logged-in user (e.g., from a CI runner that
+        has completed the device flow to obtain a session cookie). It is NOT suitable
+        for fully unattended key creation without any user interaction.
+
+        If this is the user's first key, 1,000 free credits are granted automatically
+        and `is_first_key` is set to `true` in the response.
+      tags:
+        - console-keys
+      security:
+        - consoleCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                  description: Human-readable label for the key (e.g., "production-agent", "ci-pipeline")
+      responses:
+        '201':
+          description: New key created — credential is delivered once only
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateKeyResponse'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (10 key operations/hour per user)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/keys/{keyId}:
+    delete:
+      operationId: revokeKey
+      summary: Revoke an API key
+      description: >-
+        Permanently revokes the specified key. All future requests using this
+        key's credential will be rejected. Rate limit: 10 operations/hour per
+        user (shared bucket with POST `/v1/console/keys`).
+
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-keys
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          description: Key ID to revoke
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Key revoked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Key not found or does not belong to the current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/keys/{keyId}/flags:
+    patch:
+      operationId: updateKeyFlags
+      summary: Update per-key feature flags
+      description: >-
+        Updates one or more feature flags on the specified key. All fields are
+        optional — only provided fields are updated. CSRF: Include
+        `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-keys
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          description: Key ID to update
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                spend_cap_credits:
+                  type:
+                    - number
+                    - 'null'
+                  description: Maximum credit spend limit, or null to remove the cap
+                dry_run:
+                  type: boolean
+                  description: When true, all requests are audited but not blocked
+                inbound_safety_mode:
+                  type: string
+                  enum:
+                    - BLOCK
+                    - REPORT
+                    - QUARANTINE
+                  description: Inbound safety enforcement mode
+      responses:
+        '200':
+          description: Flags updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Key not found or does not belong to the current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/keys/{keyId}/chart:
+    get:
+      operationId: getKeyChart
+      summary: 7-day request volume chart
+      description: Returns per-day request counts for the past 7 days for the specified key.
+      tags:
+        - console-keys
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          description: Key ID to fetch chart data for
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 7-day daily request volume
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - days
+                properties:
+                  days:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - day
+                        - requests
+                      properties:
+                        day:
+                          type: string
+                          format: date
+                          description: Date in YYYY-MM-DD format
+                        requests:
+                          type: integer
+                          description: Number of requests on this day
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console privacy mode
+  # ---------------------------------------------------------------------------
+
+  /v1/console/privacy:
+    get:
+      operationId: getPrivacyMode
+      summary: Read the authenticated owner's privacy-mode flag
+      description: >-
+        Returns whether privacy mode is enabled for the authenticated account.
+        When enabled, the gateway writes no destination host/path for new requests
+        (`dest_host`/`dest_path` are stored as NULL — destinations are not retained
+        and no per-destination hash is created). Rate limited: 60 requests/minute per user.
+      tags:
+        - console-privacy
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: Current privacy-mode state
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - privacy_mode
+                properties:
+                  privacy_mode:
+                    type: boolean
+                    description: True when privacy mode is enabled for the account
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (code `RATE_LIMITED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      operationId: setPrivacyMode
+      summary: Toggle privacy mode for the authenticated owner
+      description: >-
+        Enables or disables privacy mode for the authenticated account. Enabling
+        immediately scrubs (`NULL`s) `dest_host`/`dest_path` on all of the account's
+        existing request-log rows and suppresses destination writes for future requests;
+        in-flight sessions are re-scrubbed at the next handshake and by a 2-hour backstop
+        cron. Idempotent — setting the flag to its current value is a no-op. Origin-gated
+        (CSRF). Rate limited: 10 requests/hour per user.
+      tags:
+        - console-privacy
+      security:
+        - consoleCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - privacy_mode
+              properties:
+                privacy_mode:
+                  type: boolean
+                  description: Desired privacy-mode state (strictly boolean)
+      responses:
+        '200':
+          description: Privacy mode updated (or already in the requested state)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+        '400':
+          description: Invalid body — code `INVALID_INPUT` (non-boolean) or `INVALID_JSON`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Request origin not allowed (code `CSRF_REJECTED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (code `RATE_LIMITED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console trace — per-key
+  # ---------------------------------------------------------------------------
+
+  /v1/console/keys/{keyId}/trace/sessions:
+    get:
+      operationId: getKeyTraceSessions
+      summary: List Trace sessions for a specific key
+      description: >-
+        Returns Trace session summaries for the specified key. Requires the
+        Sphyr Trace product to be enabled for this key. Returns HTTP 403 with
+        code `PRODUCT_NOT_ENABLED` if Trace is not enabled.
+      tags:
+        - console-trace
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          description: Key ID to fetch Trace sessions for
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of Trace sessions for the key
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sessions
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TraceSession'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Trace product not enabled for this key (PRODUCT_NOT_ENABLED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/keys/{keyId}/trace/sessions/{sessionHash}:
+    get:
+      operationId: getKeyTraceSessionDetail
+      summary: Get request log for a specific session
+      description: Returns the full request log for a single Trace session scoped to the given key.
+      tags:
+        - console-trace
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: keyId
+          in: path
+          required: true
+          description: Key ID that owns the session
+          schema:
+            type: string
+        - name: sessionHash
+          in: path
+          required: true
+          description: SHA-256 hash of the session token
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request log for the session
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - requests
+                properties:
+                  requests:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TraceRequest'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console trace — cross-key
+  # ---------------------------------------------------------------------------
+
+  /v1/console/trace/sessions:
+    get:
+      operationId: getCrossKeyTraceSessions
+      summary: List Trace sessions across all keys
+      description: >-
+        Returns Trace session summaries across all of the user's keys with optional
+        filtering. Supports compound-keyset cursor pagination for large result sets.
+      tags:
+        - console-trace
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: key_id
+          in: query
+          required: false
+          description: Filter sessions to a specific key
+          schema:
+            type: string
+        - name: outcome
+          in: query
+          required: false
+          description: Filter by session outcome (e.g., BLOCKED, ALLOWED)
+          schema:
+            type: string
+        - name: min_risk_score
+          in: query
+          required: false
+          description: Return only sessions with max_risk_score >= this value
+          schema:
+            type: number
+        - name: started_after
+          in: query
+          required: false
+          description: Return only sessions that started after this ISO 8601 timestamp
+          schema:
+            type: string
+            format: date-time
+        - name: started_before
+          in: query
+          required: false
+          description: Return only sessions that started before this ISO 8601 timestamp
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of sessions to return
+          schema:
+            type: integer
+            default: 50
+            maximum: 200
+        - name: cursor
+          in: query
+          required: false
+          description: Opaque compound-keyset cursor returned by a prior response as `next_cursor`; omit to start from the first page
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of Trace sessions across all keys
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sessions
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TraceSession'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+                    description: Opaque cursor for the next page, or null if no further results
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/trace/sessions/{sessionHash}:
+    get:
+      operationId: getCrossKeyTraceSessionDetail
+      summary: Get cross-key session detail
+      description: Returns the full request log for a single Trace session, accessible from any of the user's keys.
+      tags:
+        - console-trace
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: sessionHash
+          in: path
+          required: true
+          description: SHA-256 hash of the session token
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request log for the session
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - requests
+                properties:
+                  requests:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TraceRequest'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/analytics:
+    get:
+      operationId: getAnalytics
+      summary: Aggregated analytics
+      description: >-
+        Returns aggregated analytics for the authenticated user's keys, including
+        request volume, latency distribution, blocks by category, error code trends,
+        and credit velocity. Optionally scoped to a single key.
+      tags:
+        - console-trace
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: period
+          in: query
+          required: false
+          description: Time period for analytics aggregation
+          schema:
+            type: string
+            enum:
+              - 7d
+              - 30d
+              - 24h
+            default: 7d
+        - name: key_id
+          in: query
+          required: false
+          description: Scope analytics to a specific key ID (omit for all keys)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Aggregated analytics including requests, latency, blocks_by_category, error_code_trend, and credit_velocity
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ---------------------------------------------------------------------------
+  # Console webhooks
+  # ---------------------------------------------------------------------------
+
+  /v1/console/webhooks:
+    get:
+      operationId: listWebhooks
+      summary: List registered webhook endpoints
+      description: Returns all webhook endpoints registered by the authenticated user.
+      tags:
+        - console-webhooks
+      security:
+        - consoleCookie: []
+      responses:
+        '200':
+          description: List of registered webhooks
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - webhooks
+                properties:
+                  webhooks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ConsoleWebhook'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      operationId: createWebhook
+      summary: Register a webhook endpoint
+      description: >-
+        Registers a new webhook endpoint to receive event notifications.
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-webhooks
+      security:
+        - consoleCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+                - events
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: HTTPS destination URL for webhook payloads
+                events:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - HONEYTOKEN
+                      - ENTROPY_BLOCKED
+                      - KEY_PAUSED
+                      - LOW_BALANCE
+                      - KEY_BUDGET_EXCEEDED
+                  description: Event types to subscribe to
+      responses:
+        '201':
+          description: Webhook registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - webhook
+                  - secret
+                properties:
+                  webhook:
+                    $ref: '#/components/schemas/ConsoleWebhook'
+                  secret:
+                    type: string
+                    description: >-
+                      HMAC signing secret for verifying webhook payloads.
+                      One-time delivery — this value is not stored and cannot be retrieved again.
+                      Store it immediately in a secrets manager or environment variable.
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/webhooks/{webhookId}:
+    delete:
+      operationId: deleteWebhook
+      summary: Remove a webhook endpoint
+      description: >-
+        Permanently removes the specified webhook. CSRF: Include
+        `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-webhooks
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: webhookId
+          in: path
+          required: true
+          description: Webhook ID to delete
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Webhook deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Webhook not found or does not belong to the current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /v1/console/webhooks/{webhookId}/test:
+    post:
+      operationId: testWebhook
+      summary: Send a test payload to a webhook
+      description: >-
+        Sends a synthetic test event payload to the registered webhook URL and
+        returns the HTTP status code received. Rate limit: 10 requests/hour per user.
+        CSRF: Include `Origin: https://console.sphyr.io` header.
+      tags:
+        - console-webhooks
+      security:
+        - consoleCookie: []
+      parameters:
+        - name: webhookId
+          in: path
+          required: true
+          description: Webhook ID to test
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Test payload delivered (check status_code for webhook server response)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                properties:
+                  ok:
+                    type: boolean
+                  status_code:
+                    type:
+                      - integer
+                      - 'null'
+                    description: HTTP status code returned by the webhook endpoint, or null if the request timed out
+        '401':
+          description: No valid console session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Webhook not found or does not belong to the current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded (10 test requests/hour per user)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

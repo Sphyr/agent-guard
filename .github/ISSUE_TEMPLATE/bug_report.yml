@@ -1,0 +1,93 @@
+name: Bug Report
+description: Report unexpected behavior or a broken feature
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing issues](https://github.com/Sphyr/agent-guard/issues) first.
+
+        **Security vulnerability?** Do not file here — [report it privately](https://github.com/Sphyr/agent-guard/security/advisories/new) or email security@sphyr.io.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of Agent Guard is affected?
+      options:
+        - MCP gateway (sphyr_net, audit_sess, agent_guard_up)
+        - TypeScript SDK (@sphyr/sdk)
+        - Python SDK (sphyr-sdk)
+        - Console (console.sphyr.io)
+        - CLI (npx @sphyr/cli)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      description: Managed service or self-hosted?
+      options:
+        - Managed (sphyr.io)
+        - Self-hosted
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the unexpected behavior.
+      placeholder: Describe what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps that reliably trigger the issue.
+      placeholder: |
+        1. Configure SDK with...
+        2. Call sphyr_net with...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: input
+    id: sdk-version
+    attributes:
+      label: SDK version
+      description: "`pip show sphyr-sdk` or `npm list @sphyr/sdk`"
+      placeholder: "e.g. sphyr-sdk 1.0.0"
+
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      description: "`node --version` or `python --version`"
+      placeholder: "e.g. Node.js 22.4.0 / Python 3.12.3"
+
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      placeholder: "e.g. macOS 15, Ubuntu 24.04, Windows 11"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or error output
+      description: Paste error messages or stack traces. Redact any API keys or secrets before posting.
+      render: shell

@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphyr-sdk"
+version = "2.0.0-beta.3"
+description = "Python SDK for Sphyr Agent Guard"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+  # http2 extra (pulls in h2) is mandatory, not optional — the async client pins gateway
+  # traffic to a single HTTP/2 connection so concurrent fan-out shares one egress IP and
+  # cannot trip the server's session-IP binding on NAT/CGNAT hosts. An optional [http2]
+  # extra would make the concurrency fix silently absent for a default `pip install
+  # sphyr-sdk` — the same silent-no-op trap that made `requests` mandatory below.
+  "httpx[http2]>=0.28.0,<1.0",
+  "pydantic>=2.13.0,<3.0",
+  # Ed25519 verification for the offline denial-proof verify helper.
+  "cryptography>=42.0,<51.0",
+  # requests is mandatory (not an optional extra) so the default `pip install sphyr-sdk`
+  # guarantees auto_instrument() can patch requests — the dominant agent HTTP library.
+  # Previously optional ([instrument] extra); a user who installed without the extra and
+  # relied on the SDK to guard requests calls got a silent no-op. Making it mandatory closes
+  # that gap at the source without a runtime warning. The [instrument] extra is retained below
+  # for backward-compatibility of `pip install sphyr-sdk[instrument]`.
+  "requests>=2.32,<3.0",
+]
+
+[project.urls]
+Homepage = "https://sphyr.io"
+Repository = "https://github.com/Sphyr/agent-guard"
+
+[project.optional-dependencies]
+# Retained for backward-compat — requests is now a mandatory dependency (see above).
+instrument = ["requests>=2.32,<3.0"]
+# Dev tooling: coverage, freezegun timing tests, async tests.
+dev = ["pytest-cov>=7.0,<8.0", "freezegun>=1.5,<2.0", "pytest-asyncio>=0.25,<2.0", "requests>=2.32,<3.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sphyr_sdk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+# Coverage measurement on every pytest run (F-019 enables branch coverage; fail_under=79 from [tool.coverage.report]).
+addopts = "-q --cov --cov-report=term-missing"
+asyncio_mode = "auto"
+pythonpath = [".", "../.."]
+
+# F-019: enable branch coverage for sdk/python (previously UNMEASURED).
+[tool.coverage.run]
+branch = true
+source = ["sphyr_sdk"]
+# agent_guard_utils.py was relocated INTO the package (from sdk/agent_guard_utils.py)
+# to fix a packaging bug where the published wheel couldn't import SphyrClient. It was
+# never coverage-measured before (it sat outside `source`), so omit it here to keep the
+# 79% gate scoped to the modules it was calibrated for. Its signing path now delegates to
+# the covered _signing.py; covering its legacy transports/session paths is separate debt.
+omit = ["sphyr_sdk/agent_guard_utils.py"]
+
+# F-009: enforce coverage floor per 92-RESEARCH §3 ratchet plan.
+# Floor stays at 79% — proxy.py removal removes the excluded file but the
+# measured core coverage has not been re-baselined yet. Raise after next CI run.
+[tool.coverage.report]
+fail_under = 79
+show_missing = true

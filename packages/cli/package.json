@@ -1,0 +1,37 @@
+{
+  "name": "@sphyr/cli",
+  "version": "2.0.0-beta.3",
+  "license": "MIT",
+  "description": "Sphyr platform CLI",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "sphyr": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.6.0",
+    "@sphyr/sdk": "^2.0.0-beta.3",
+    "open": "^11.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sphyr/agent-guard.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://sphyr.io"
+}

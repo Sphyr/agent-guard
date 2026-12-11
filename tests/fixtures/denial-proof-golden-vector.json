@@ -1,0 +1,11 @@
+{
+  "public_key": "MCowBQYDK2VwAyEAG9RQbQTyvC7QT1FKu4WPfuVzOlMhKThW2l+n7AmFkhc=",
+  "payload": {
+    "block_reason": "SSRF_BLOCKED",
+    "kid": "k1",
+    "request_id": "req_golden_134",
+    "session_id": "sess_golden_134",
+    "timestamp": 1747958400
+  },
+  "sig": "XStnc7EMwlJweZSwuTylTOp77ursEEm16tQdpwUxqKDykEOC0RXl4UY42voZMCt8_ffrLAZZAIsMcynn-KWODg"
+}

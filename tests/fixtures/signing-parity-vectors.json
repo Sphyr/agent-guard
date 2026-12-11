@@ -1,0 +1,228 @@
+{
+  "_comment": "Cross-language signing parity fixture. Each vector.sig is the recorded HMAC produced IDENTICALLY by sdk/ts/guard-crypto.signRequest and sdk/python/sphyr_sdk/_signing.sign_request. Asserted on both sides => transitive parity. Tricky bodies/headers are flagged (bodyControlChars / methodBodyRepeat / headersGen) and built in-runner with identical logic in both test files. Regenerate via .planning/spikes/_shared/build-fixture.mjs if the signing format legitimately changes.",
+  "secret": "test-secret-key-do-not-use-in-prod",
+  "fixed": {
+    "nonce": "sess-nonce-fixed-0001",
+    "ts": 1700000000,
+    "url": "https://api.example.com/v1/resource",
+    "cat": "api-call",
+    "trace_id": "trace-abc"
+  },
+  "vectors": [
+    {
+      "id": "canonical",
+      "desc": "baseline POST with JSON body + 2 headers",
+      "url": "https://api.example.com/v1/resource",
+      "method": "POST",
+      "body": "{\"key\":\"value\"}",
+      "headers": {
+        "X-Foo": "bar",
+        "Content-Type": "application/json"
+      },
+      "sig": "41fdfdc84fcab43c53bdcdda602fc197788edb5e8c4c22d4db2e35e83bc1643c"
+    },
+    {
+      "id": "empty-body-no-headers",
+      "desc": "GET, no body, no headers",
+      "method": "GET",
+      "body": null,
+      "headers": null,
+      "sig": "7ec5ed2108e75a8347bbc87de1fc65ecffe12b64026a518695eeb74f3694bd79"
+    },
+    {
+      "id": "unicode-header-value",
+      "desc": "CJK + emoji + RTL in header VALUES (multi-byte UTF-8)",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "X-Lang": "你好",
+        "X-Emoji": "🚀",
+        "X-Rtl": "مرحبا"
+      },
+      "sig": "11d6675620eed59a6235fc5fbbe9be41de22761eab1febc3dfad5b0629dc815d"
+    },
+    {
+      "id": "unicode-body",
+      "desc": "multi-byte body (combining chars + emoji)",
+      "method": "POST",
+      "body": "café 🍵 ́ 中文",
+      "headers": null,
+      "sig": "a31b51d1714dd560599e3b4bdf0be50e1a7ce17757ca4e063915c07273562d59"
+    },
+    {
+      "id": "control-char-body",
+      "desc": "body with NUL/control/tab/high-latin code points (built in-runner)",
+      "method": "POST",
+      "bodyControlChars": true,
+      "headers": null,
+      "sig": "d940b81c30d70f3d801909319283a640dc85ac16bbd9ac964a394b251a6000c5"
+    },
+    {
+      "id": "large-body",
+      "desc": "~100KB body (under 256KB cap)",
+      "methodBodyRepeat": 100000,
+      "method": "POST",
+      "body": "x",
+      "headers": null,
+      "sig": "bd88c2ee0b7649d1d3f46549631bbb36547517ce2dd3a9aefb7330b0d064f8c9"
+    },
+    {
+      "id": "header-order-A",
+      "desc": "three headers, insertion order Z,A,M",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "Z-Header": "z",
+        "A-Header": "a",
+        "M-Header": "m"
+      },
+      "sig": "ad6b4429dc2e95dbfc6cd345b75a22e920699ac7b10ca9c98815760f2a8508bd"
+    },
+    {
+      "id": "header-order-B",
+      "desc": "SAME three headers, insertion order A,M,Z — must equal header-order-A",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "A-Header": "a",
+        "M-Header": "m",
+        "Z-Header": "z"
+      },
+      "sig": "ad6b4429dc2e95dbfc6cd345b75a22e920699ac7b10ca9c98815760f2a8508bd"
+    },
+    {
+      "id": "header-casing-A",
+      "desc": "key 'X-Foo'",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "X-Foo": "v"
+      },
+      "sig": "6dad3fd6fe25cca8e8d7328503b625b0ce95d59a892449c48ccd2605fee21f1a"
+    },
+    {
+      "id": "header-casing-B",
+      "desc": "key 'x-foo' (same lowercased+same byte length) — must equal header-casing-A",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "x-foo": "v"
+      },
+      "sig": "6dad3fd6fe25cca8e8d7328503b625b0ce95d59a892449c48ccd2605fee21f1a"
+    },
+    {
+      "id": "ws-padded",
+      "desc": "header value with surrounding spaces",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "X-Pad": " value "
+      },
+      "sig": "c4c8d2bfc064946eff65a61d9eab5dffd56f48a1000e0366753f65feeb763040"
+    },
+    {
+      "id": "ws-clean",
+      "desc": "same header value, no spaces — must DIFFER from ws-padded",
+      "method": "GET",
+      "body": null,
+      "headers": {
+        "X-Pad": "value"
+      },
+      "sig": "58124c55d17392e829fbcf234975c13131b55c49fff7c874d54f7c2f02eb4556"
+    },
+    {
+      "id": "method-lower",
+      "desc": "method 'post' (lowercase)",
+      "method": "post",
+      "body": "{}",
+      "headers": null,
+      "sig": "d7789859cf2f1f3fa4a301119469d443972204f718ddddfa75b84be6869ec2f3"
+    },
+    {
+      "id": "method-upper",
+      "desc": "method 'POST' — must equal method-lower",
+      "method": "POST",
+      "body": "{}",
+      "headers": null,
+      "sig": "d7789859cf2f1f3fa4a301119469d443972204f718ddddfa75b84be6869ec2f3"
+    },
+    {
+      "id": "trace-id-colon",
+      "desc": "trace_id containing colons (allowed by zod regex; last payload field)",
+      "method": "GET",
+      "body": null,
+      "headers": null,
+      "trace_id": "svc:region:abc123",
+      "sig": "4abb56f8028af193af7838164a41bcfcd1126efaa9f3d318efc4ceed53439fb2"
+    },
+    {
+      "id": "empty-trace-id",
+      "desc": "trace_id empty string",
+      "method": "GET",
+      "body": null,
+      "headers": null,
+      "trace_id": "",
+      "sig": "ed5d9d0c1dece4147514c94e5b6768b57369a02e0d79461f8e11036534a36bbf"
+    },
+    {
+      "id": "many-headers",
+      "desc": "50 headers at the cap, ascii keys + unicode values",
+      "method": "GET",
+      "body": null,
+      "headersGen": 50,
+      "sig": "1c3d1064a88d8268f714fbac2eac048430f5c3cace996f363f65c2b56b4d9d4f"
+    },
+    {
+      "id": "cat-colon-A",
+      "desc": "cat='a:b', trace_id='c' — collided with cat-colon-B under v1 raw colon-join",
+      "method": "GET",
+      "body": null,
+      "headers": null,
+      "cat": "a:b",
+      "trace_id": "c",
+      "sig": "e83be6681680427079be047fd8044658cbb71f55ae4cb7bbe4b12a75d9e009b4"
+    },
+    {
+      "id": "cat-colon-B",
+      "desc": "cat='a', trace_id='b:c' — must DIFFER from cat-colon-A under v2 length-prefix",
+      "method": "GET",
+      "body": null,
+      "headers": null,
+      "cat": "a",
+      "trace_id": "b:c",
+      "sig": "11e4bc1a7c58e2729ce0c36ab548b30c748d83d3f39f580ba9bcbea5e2ce68ce"
+    }
+  ],
+  "relations": [
+    {
+      "a": "header-order-A",
+      "b": "header-order-B",
+      "expect": "equal",
+      "why": "header sort is order-independent"
+    },
+    {
+      "a": "header-casing-A",
+      "b": "header-casing-B",
+      "expect": "equal",
+      "why": "keys lowercased + identical byte length in canonical form"
+    },
+    {
+      "a": "ws-padded",
+      "b": "ws-clean",
+      "expect": "differ",
+      "why": "whitespace is preserved verbatim in header values"
+    },
+    {
+      "a": "method-lower",
+      "b": "method-upper",
+      "expect": "equal",
+      "why": "method uppercased before signing"
+    },
+    {
+      "a": "cat-colon-A",
+      "b": "cat-colon-B",
+      "expect": "differ",
+      "why": "v2 length-prefix makes the cat/trace_id boundary unambiguous — collided under v1, the cat no-colon regex is no longer load-bearing"
+    }
+  ]
+}
